@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/aiep/config.schema.json",
+  "title": "AIEP Configuration Schema",
+  "description": "AIEP Engine 项目级配置 JSON Schema。统一 rules toggle 接口（§15.3.2），Profile 加载列表，proof 输出配置。",
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "pattern": "^aiep@\\d+\\.\\d+$",
+      "description": "本配置遵循的协议版本"
+    },
+    "rules": {
+      "type": "object",
+      "description": "Rule Toggle 统一接口（§15.3.2）。key 为 ruleId，value 为 'on' | 'off'",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["on", "off"]
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "加载的 Profile id 列表，如 ['aiep-doc-engineering']"
+    },
+    "proofDir": {
+      "type": "string",
+      "description": "proof 产物输出目录。默认 .aiep/proof/<run-id>/。MUST 是相对于仓库根的 posix 路径"
+    },
+    "docEngineering": {
+      "type": "object",
+      "description": "aiep-doc-engineering Profile 配置参数",
+      "properties": {
+        "referenceDatetime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "maxStaleDays": { "type": "number" },
+        "maxBytes": { "type": "number" },
+        "maxSections": { "type": "number" },
+        "maxItems": { "type": "number" },
+        "maxFieldValueLength": { "type": "number" },
+        "maxOutboundRefs": { "type": "number" },
+        "maxInboundRefs": { "type": "number" },
+        "maxCochangeEdges": { "type": "number" }
+      }
+    }
+  }
+}

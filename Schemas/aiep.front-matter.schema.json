@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/aiep/front-matter.schema.json",
+  "title": "AIEP Front Matter Schema",
+  "description": "AIEP §8 文档元数据（Front Matter）JSON Schema。8 个必填字段，扩展字段使用 x-aiep-<vendor>- 前缀。",
+  "type": "object",
+  "required": ["id", "protocol", "template", "status", "module", "version", "datetime", "type"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "全仓唯一标识，ASCII 小写连字符"
+    },
+    "protocol": {
+      "type": "string",
+      "pattern": "^aiep@\\d+\\.\\d+$",
+      "description": "协议版本标识，形态 aiep@<MAJOR.MINOR>"
+    },
+    "template": {
+      "type": "string",
+      "description": "模板名，Profile 决定取值集合"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "deprecated", "archived"],
+      "description": "文档生命周期状态"
+    },
+    "module": {
+      "type": "string",
+      "description": "业务模块名"
+    },
+    "version": {
+      "type": "string",
+      "description": "文档自身 SemVer 版本号"
+    },
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "语义版本时点，RFC 3339 带时区秒级时间戳"
+    },
+    "type": {
+      "type": "string",
+      "description": "文档类型，如 doc.spec / doc.plan / doc.architecture"
+    }
+  },
+  "additionalProperties": {
+    "type": "string"
+  },
+  "patternProperties": {
+    "^x-aiep-[a-z][a-z0-9-]*-": {
+      "type": "string",
+      "description": "第三方扩展字段"
+    }
+  }
+}

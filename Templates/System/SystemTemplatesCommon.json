@@ -1,0 +1,19 @@
+{
+  "version": "1.1.0",
+  "guidance": {
+    "tableOfContents": "要求：列出本文档所有 ## 节标题，每节配一句话简要说明。必须使用 Markdown 表格格式。",
+    "versionHistory": "要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。",
+    "references": "要求：列出相关外部参考资料或权威来源的链接；不要在 references 中重复记录父级文档，父级关系以 parent 节为唯一真源。",
+    "appendix": "要求：放置不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。",
+    "misc": "要求：仅放置暂时无法归入以上各节的零散内容。每项必须说明无法归类的原因、后续应迁入的正式槽位，以及清理条件。",
+    "parent": "要求：声明本文档的上级受管文档。非根文档写单行 Markdown 链接；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接；根文档写“无（根文档）”。"
+  },
+  "x-aiep-ofsl-provenance": {
+    "description": "可选文档溯源字段名预留（AIEP §5 扩展层，vendor=ofsl；对齐 C2PA Content Credentials）。此处仅约定字段名与含义，Phase 0 不新增任何门禁/校验；是否升为 front-matter 必填走后续 RFC。",
+    "fields": {
+      "x-aiep-ofsl-origin": "可选。文档写作来源（如 human | ai-assisted | ai-generated）。对齐 C2PA origin。仅预留名称，不做门禁。",
+      "x-aiep-ofsl-generator": "可选。生成或协助生成文档的工具/模型标识（如模型 id + 版本）。对齐 C2PA generator。仅预留名称，不做门禁。",
+      "x-aiep-ofsl-promptHash": "可选。产出该文档的提示词/指令哈希，用于可追溯。仅预留名称，不做门禁。"
+    }
+  }
+}

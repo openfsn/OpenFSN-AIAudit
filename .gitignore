@@ -1,0 +1,32 @@
+# Dependencies & build outputs
+/node_modules/
+/dist/
+/build/
+/out/
+/output/
+/temp/
+*.tgz
+
+# IDE & local editor state
+/.vs/
+*.user
+.claude/*
+.codex/*
+.cursor/*
+
+# AIAudit runtime & local evidence artifacts
+.openfsn/*
+!.openfsn/aiaudit/
+!.openfsn/aiaudit/AiAudit.config.js
+!.openfsn/aiaudit/README.md
+!.openfsn/aiaudit/docs/
+!.openfsn/aiaudit/docs/**
+.openfsn/aiaudit/TrustLoop/
+.openfsn/aiaudit/temp/
+.openfsn/aiaudit/doc-sessions/
+.openfsn/aiaudit/doc-archive/
+.openfsn/aiaudit/AiAudit.config.js.bak
+.openfsn/aiaudit/AiAudit.config.js.new
+/.aiep/
+/artifacts/
+/Artifacts/

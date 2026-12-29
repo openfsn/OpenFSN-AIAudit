@@ -1,0 +1,2541 @@
+{
+  "schemaVersion": 1,
+  "derivedManifest": true,
+  "notHistoricalProof": true,
+  "selfExcluded": "SOURCE-MANIFEST.json",
+  "sourceHead": "e9c4bec0c450a7780a15e4a6811aa16b462e8e27",
+  "version": "0.2.20",
+  "totalEntries": 316,
+  "rawBlobCount": 305,
+  "controlledProjectionCount": 11,
+  "entries": [
+    {
+      "target": ".gitattributes",
+      "source": ".gitattributes",
+      "mode": "100644",
+      "sha256": "sha256:e0f367dff6554a0ad4eb669996c3c8f4e7409aa63d993fd201026582a1201397",
+      "size": 141,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": ".gitignore",
+      "source": ".gitignore",
+      "mode": "100644",
+      "sha256": "sha256:b2dd8b092bf77297c222cc90464e4c6448c7e0f84ad9977a0e310f1de65dfd18",
+      "size": 571,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "AIAudit.js",
+      "source": "packages/aiaudit/AIAudit.js",
+      "mode": "100644",
+      "sha256": "sha256:d664e56150c24b89f19241f030c48678fddc56cf4c1ec28e62e9cea3543093af",
+      "size": 227406,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceAuditContext.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceAuditContext.js",
+      "mode": "100644",
+      "sha256": "sha256:e810eecf9600cb848617177ef86a3031f6d05d92d96a8ec3d3dee14f67c779d1",
+      "size": 14625,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceCaptureBatch.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceCaptureBatch.js",
+      "mode": "100644",
+      "sha256": "sha256:0ae855fab93def7300efe0655055e6e2864d50faadda39007b4ab447aa938590",
+      "size": 1540,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceCloseoutProjection.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceCloseoutProjection.js",
+      "mode": "100644",
+      "sha256": "sha256:232f088ff3cd04b8d92aa9cac80c67df1e12fcf2349f01184598b5835b9f6d28",
+      "size": 40524,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceCloseoutProposal.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceCloseoutProposal.js",
+      "mode": "100644",
+      "sha256": "sha256:36c7b739983f00f063dfb059c93e459b9bb8463ca893e6a3b836baf398774714",
+      "size": 4646,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceCloseoutReceipt.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceCloseoutReceipt.js",
+      "mode": "100644",
+      "sha256": "sha256:6481a3359e053b7197536eeb3c4c7a3458ec19ff2286c8f8c7375e7533fb2e6c",
+      "size": 38327,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceEvidenceDecodeScope.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceEvidenceDecodeScope.js",
+      "mode": "100644",
+      "sha256": "sha256:9d6e2acd82329127077de42782b5308d7527b0c1c0b7d250033f4802e7eddcc4",
+      "size": 1478,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceEvidenceLossRecovery.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceEvidenceLossRecovery.js",
+      "mode": "100644",
+      "sha256": "sha256:e17a286f574d1028d0d22cd2995443fa8ea55183a9ba1c21ee952dcdbde1152d",
+      "size": 28291,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceHistoryPruning.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceHistoryPruning.js",
+      "mode": "100644",
+      "sha256": "sha256:13737884201b31bb52803e2db574f9254d84b8ed451c1b9041dbe3a32ce41c57",
+      "size": 9511,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceMetadataCompatibility.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceMetadataCompatibility.js",
+      "mode": "100644",
+      "sha256": "sha256:038754fc69d480b8144f24b8e6e96f0e4212120e4a64885f970d30bbba9737b0",
+      "size": 5339,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceObligations.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceObligations.js",
+      "mode": "100644",
+      "sha256": "sha256:7320e3e96fa8a7b677196a785ef46305d8b07023edf7849ec4d31ca3590c8c31",
+      "size": 10299,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceProofCapacity.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceProofCapacity.js",
+      "mode": "100644",
+      "sha256": "sha256:a6ebbd4b5432c4be07d2532bf34608baab9d0056c52e2b3ebf4b826c1a2596e9",
+      "size": 6548,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceProofFreshness.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceProofFreshness.js",
+      "mode": "100644",
+      "sha256": "sha256:3a079c5519110f658669530356d7405b7af28d1646465617ce05085b4b53a77e",
+      "size": 40075,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceProofRunner.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceProofRunner.js",
+      "mode": "100644",
+      "sha256": "sha256:628b1e00977908c2717ada040865d685ab01becf17cf30179688fb9036ca9348",
+      "size": 39716,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceProofStore.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceProofStore.js",
+      "mode": "100644",
+      "sha256": "sha256:07c925ff52ad975aa199b3519008945a6fa84baa2034b0ae24f7030e0b944661",
+      "size": 15606,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceReacceptanceBatch.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceReacceptanceBatch.js",
+      "mode": "100644",
+      "sha256": "sha256:8ca934951f9cb6456a403e7929c48322642e4248e8eba9dcfc753c527eddc44b",
+      "size": 31181,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceResultContract.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceResultContract.js",
+      "mode": "100644",
+      "sha256": "sha256:06273570670232ec7bf6b0c9bbc7268290de27e9e1763e95c7efc9d9f9fcb56e",
+      "size": 4817,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceRetirementReceipt.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceRetirementReceipt.js",
+      "mode": "100644",
+      "sha256": "sha256:69a63a55548d310dcc5f3bd10b0565e6435e321fb61a27303e677492c5281a9c",
+      "size": 24749,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/AcceptanceTestedRename.js",
+      "source": "packages/aiaudit/Audit/Acceptance/AcceptanceTestedRename.js",
+      "mode": "100644",
+      "sha256": "sha256:dc231a27440d5cbbe6634bbca589cd7289354337122b74ba84391bf843ace8dc",
+      "size": 8146,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/CloseoutFreshnessDiagnostics.js",
+      "source": "packages/aiaudit/Audit/Acceptance/CloseoutFreshnessDiagnostics.js",
+      "mode": "100644",
+      "sha256": "sha256:4b011577e1095abccf9a9c9d079b14845eb277f78712bf42a44cb748401bd5f6",
+      "size": 1599,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/DocAnchorAcceptanceRunner.js",
+      "source": "packages/aiaudit/Audit/Acceptance/DocAnchorAcceptanceRunner.js",
+      "mode": "100644",
+      "sha256": "sha256:bfb1057d0a3bad84877ffae85daf94b7a90bcd7bc08667ce514a71017db40173",
+      "size": 7048,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/DocCloseEvidence.js",
+      "source": "packages/aiaudit/Audit/Acceptance/DocCloseEvidence.js",
+      "mode": "100644",
+      "sha256": "sha256:14a39529ce71a816e7a0b93a7d303f0d546b9317611ce5b6d6d84b31d474a17f",
+      "size": 6515,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/EnginePlanProfiles.js",
+      "source": "packages/aiaudit/Audit/Acceptance/EnginePlanProfiles.js",
+      "mode": "100644",
+      "sha256": "sha256:79ffdfc840a4113d856e257e69099743291f85f701b42f3db91acfaa2b38058c",
+      "size": 40956,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/EngineRandomnessPlanProfile.js",
+      "source": "packages/aiaudit/Audit/Acceptance/EngineRandomnessPlanProfile.js",
+      "mode": "100644",
+      "sha256": "sha256:30ce06c1b6c5b388f2daae6118b24b5ba29a23d854069fe3022ec9f400ea6535",
+      "size": 953,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/EngineRecoveryPlanProfiles.js",
+      "source": "packages/aiaudit/Audit/Acceptance/EngineRecoveryPlanProfiles.js",
+      "mode": "100644",
+      "sha256": "sha256:1cd5f9a98805a3b2a47b9a29a3243aecde19afe2d335841fa9f19577a4b2423d",
+      "size": 40913,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/EvidenceLossRecoveryPlanProfile.js",
+      "source": "packages/aiaudit/Audit/Acceptance/EvidenceLossRecoveryPlanProfile.js",
+      "mode": "100644",
+      "sha256": "sha256:b3078e73694d52691d087b1ed92933c300fdfff80cee60809caef732453d930b",
+      "size": 568,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/InitPromptPreservationPlanProfile.js",
+      "source": "packages/aiaudit/Audit/Acceptance/InitPromptPreservationPlanProfile.js",
+      "mode": "100644",
+      "sha256": "sha256:3c4a375166a71f016e18a058dc394cdd1c1490029352f91875a2500dbfb90352",
+      "size": 587,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/P149P150Profiles.js",
+      "source": "packages/aiaudit/Audit/Acceptance/P149P150Profiles.js",
+      "mode": "100644",
+      "sha256": "sha256:5389d1ea15ce4d491f06abfe657dfb8009d2da67103dc8d2efe3169b240082ae",
+      "size": 2855,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/ScopedDynamicCodeExceptionPlanProfile.js",
+      "source": "packages/aiaudit/Audit/Acceptance/ScopedDynamicCodeExceptionPlanProfile.js",
+      "mode": "100644",
+      "sha256": "sha256:9739d56fa01541557a1f17c311de5a770824475cf8188253d85ab86aadd8df68",
+      "size": 1360,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/StagedSecretsPlanProfile.js",
+      "source": "packages/aiaudit/Audit/Acceptance/StagedSecretsPlanProfile.js",
+      "mode": "100644",
+      "sha256": "sha256:415b324b0007164189f396f37e76cbf17213d97c6b887d5c1e44c051c8e3caaf",
+      "size": 779,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/TrustedPostSuccessHookCommand.js",
+      "source": "packages/aiaudit/Audit/Acceptance/TrustedPostSuccessHookCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:2293cf3345e9a156d366ddbd2a7a4bc03b76db461a691a8894f39501d5b22929",
+      "size": 12430,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Acceptance/VitestTestInvocation.js",
+      "source": "packages/aiaudit/Audit/Acceptance/VitestTestInvocation.js",
+      "mode": "100644",
+      "sha256": "sha256:b8f18ea68c487c1a11f506df0bc3fc3b52511a46640224cf49d93e2e4a550b46",
+      "size": 7854,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/AgentOutputEfficiencyAnchors.js",
+      "source": "packages/aiaudit/Audit/AgentOutputEfficiencyAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:ef2522ec5f8c3baaf767482d5b977988b2d32eb22c424c292f6b6373edcccc9d",
+      "size": 319,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/AuditConfig.js",
+      "source": "packages/aiaudit/Audit/AuditConfig.js",
+      "mode": "100644",
+      "sha256": "sha256:95a7c3b828978a4a36f1345b25f9386cf20f99075ceafb5a656577643557a034",
+      "size": 16541,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/AuditContext.js",
+      "source": "packages/aiaudit/Audit/AuditContext.js",
+      "mode": "100644",
+      "sha256": "sha256:36470d048e9a880aed3fc6b2a769e20f190072ae72ee6eb98cbc4689e4722463",
+      "size": 24159,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/AuditSession.js",
+      "source": "packages/aiaudit/Audit/AuditSession.js",
+      "mode": "100644",
+      "sha256": "sha256:b18899e860322e072685754dba8fccec647a61c86f4023a065a4dc0d23144248",
+      "size": 3979,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/AuditSessionPerformanceAnchors.js",
+      "source": "packages/aiaudit/Audit/AuditSessionPerformanceAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:6081d75e1535059a1947fd964ff245ac64cd17e70c56c75e5ef7e2490beda6e1",
+      "size": 433,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CiAcceptanceMatrices.js",
+      "source": "packages/aiaudit/Audit/CiAcceptanceMatrices.js",
+      "mode": "100644",
+      "sha256": "sha256:d546f184bc3218f09821d3614f2469bc3d6f94a9a89015b3306a98b9a24c1ed0",
+      "size": 2227,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CiCommand.js",
+      "source": "packages/aiaudit/Audit/CiCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:de5e7df8555e020e6ad9a4248158c94a5df93a61efd865d1992e444d631d3d48",
+      "size": 37211,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CiInputCompatibility.js",
+      "source": "packages/aiaudit/Audit/CiInputCompatibility.js",
+      "mode": "100644",
+      "sha256": "sha256:4a273e4e4cdb4b983a571bc095089c6fb0e94627b186c3b2cdf3ca84d6d12406",
+      "size": 7813,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CiInputScopes.js",
+      "source": "packages/aiaudit/Audit/CiInputScopes.js",
+      "mode": "100644",
+      "sha256": "sha256:891a6392e73525e3d41886934d34a56e108fbf9a43520698c8fec0af02836d94",
+      "size": 18756,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CiRunState.js",
+      "source": "packages/aiaudit/Audit/CiRunState.js",
+      "mode": "100644",
+      "sha256": "sha256:08ed9853084e159406a3cc1bd0460490b22c60a9399c87e8c2cb4b21abe66bd0",
+      "size": 30273,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CiStepDependencyCompatibility.js",
+      "source": "packages/aiaudit/Audit/CiStepDependencyCompatibility.js",
+      "mode": "100644",
+      "sha256": "sha256:e480abd06578671dddcfe348dcf0c9382f1e9da4a770bee2b28fae9ada174f47",
+      "size": 37797,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CiStepDependencyTracker.js",
+      "source": "packages/aiaudit/Audit/CiStepDependencyTracker.js",
+      "mode": "100644",
+      "sha256": "sha256:6498e5ddfd134bd12d8d38ba531c6b0befecbfff119cd4ce1b5a91b2e1f173d3",
+      "size": 36236,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CliPresenter.js",
+      "source": "packages/aiaudit/Audit/CliPresenter.js",
+      "mode": "100644",
+      "sha256": "sha256:530b294a9330c351f74b2c7d4ec7b69eecb71282bc3f9e57e784e9a47e6369c0",
+      "size": 35351,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CliStreamPresenter.js",
+      "source": "packages/aiaudit/Audit/CliStreamPresenter.js",
+      "mode": "100644",
+      "sha256": "sha256:00ddf98592ea93488c0c5f63129f25a396e051542e409dee76ee830c16feca41",
+      "size": 9212,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/ConfigExtensionSets.js",
+      "source": "packages/aiaudit/Audit/ConfigExtensionSets.js",
+      "mode": "100644",
+      "sha256": "sha256:f100ba30855dc2290b16050c339bde057db134b76e60a55370678ec7fbbb817e",
+      "size": 418,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/ConfigGovernance.js",
+      "source": "packages/aiaudit/Audit/ConfigGovernance.js",
+      "mode": "100644",
+      "sha256": "sha256:264ddb4bde3bf6f91e42df348184669fee1044a87324364b1772fbbe0427cc1a",
+      "size": 10980,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/ConfigUpgradePathAnchors.js",
+      "source": "packages/aiaudit/Audit/ConfigUpgradePathAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:e2cf7b681d6350a789ffe5eb287ecf648e0a21a3f48c6f0042032ea9c6aaa31b",
+      "size": 695,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Constants.js",
+      "source": "packages/aiaudit/Audit/Constants.js",
+      "mode": "100644",
+      "sha256": "sha256:f44d0cc18478f95f355a005f02b1cfed1c03d2400fb2506b6082ef5c92998153",
+      "size": 489,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/CrossPlanResolutionAnchors.js",
+      "source": "packages/aiaudit/Audit/CrossPlanResolutionAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:e579932d91c0b91737468d8d445490820245fcbb5d728cbada539f1cb4b99308",
+      "size": 749,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocAcceptanceCliText.js",
+      "source": "packages/aiaudit/Audit/DocAcceptanceCliText.js",
+      "mode": "100644",
+      "sha256": "sha256:575df20ade02d50090e0567d8a4e9c843fb164843a59538fcde3076d193c5165",
+      "size": 6035,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocAdoptHistoryCommand.js",
+      "source": "packages/aiaudit/Audit/DocAdoptHistoryCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:65c1a65459a07c7fec267342f74da8dcfc0c0fccb0afa773982f632f36950d4f",
+      "size": 15000,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocAnchor/CodeAnnotationParser.js",
+      "source": "packages/aiaudit/Audit/DocAnchor/CodeAnnotationParser.js",
+      "mode": "100644",
+      "sha256": "sha256:f9763b09267d07cae9ffc5e6dc0b712d2a463315890e9abed8b8894592fb6db9",
+      "size": 6057,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocAnswerValidation.js",
+      "source": "packages/aiaudit/Audit/DocAnswerValidation.js",
+      "mode": "100644",
+      "sha256": "sha256:065b25b6727044aa7e3eed68ae4db4cb2703e3b72be87d64eb3eeb5adc35a132",
+      "size": 17716,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocBatchWriteTransaction.js",
+      "source": "packages/aiaudit/Audit/DocBatchWriteTransaction.js",
+      "mode": "100644",
+      "sha256": "sha256:6dbcfa887e43c09f4c9ac6dab56d607096811276d4abe34ce588d4db48676ffa",
+      "size": 38824,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocCloseoutCommand.js",
+      "source": "packages/aiaudit/Audit/DocCloseoutCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:70b2525d4e45ea66cc3cccb603998ed984efa6732398def0f8a8764e12431d8e",
+      "size": 39415,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocCloseoutExecution.js",
+      "source": "packages/aiaudit/Audit/DocCloseoutExecution.js",
+      "mode": "100644",
+      "sha256": "sha256:9207610dd7b96e84d44cb29a144820c81e788af5aecb84e29de0aa97207991f9",
+      "size": 25613,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocCommand.js",
+      "source": "packages/aiaudit/Audit/DocCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:49dd2b07f3b21d2ebc33c84885ab311d86d46ab7927adca8d35825d734e56fb2",
+      "size": 39822,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocControlledH3Narrative.js",
+      "source": "packages/aiaudit/Audit/DocControlledH3Narrative.js",
+      "mode": "100644",
+      "sha256": "sha256:31edec470cb9273c4651d99430c0f0e2916b6ff1b4fb27604623b62acc81843f",
+      "size": 6632,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocCreateApplyCommit.js",
+      "source": "packages/aiaudit/Audit/DocCreateApplyCommit.js",
+      "mode": "100644",
+      "sha256": "sha256:51e4b61e70a7e699b75dc55b788b7e94c4b64c28ae8ed1a5c951686aef885c5d",
+      "size": 4100,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocCreateFastSupport.js",
+      "source": "packages/aiaudit/Audit/DocCreateFastSupport.js",
+      "mode": "100644",
+      "sha256": "sha256:8ce23514e82032b80f7b468cbeb2bfc055d10f41ac07e6a13fe7e506f65b00f5",
+      "size": 10873,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocCreateRendering.js",
+      "source": "packages/aiaudit/Audit/DocCreateRendering.js",
+      "mode": "100644",
+      "sha256": "sha256:96a9161b71dd5878dac2d53bb98e4ab641e0c1e38507e893a366e77dce430aa7",
+      "size": 14471,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocDiagnoseCommand.js",
+      "source": "packages/aiaudit/Audit/DocDiagnoseCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:bb3f40e517db3f44eb715ec891a13af170168b506d54b05559487c3f55c807e2",
+      "size": 7794,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocEditingCliText.js",
+      "source": "packages/aiaudit/Audit/DocEditingCliText.js",
+      "mode": "100644",
+      "sha256": "sha256:47be40cd2cf2bce691eff77cf05bb789b5345636c976e299912db4913fbca38e",
+      "size": 4075,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocEvidence.js",
+      "source": "packages/aiaudit/Audit/DocEvidence.js",
+      "mode": "100644",
+      "sha256": "sha256:e285168cd87b1202d50468681ca98b2aad4c3cb8c4fac476368ee43f3f9c333c",
+      "size": 959,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocFileIdentity.js",
+      "source": "packages/aiaudit/Audit/DocFileIdentity.js",
+      "mode": "100644",
+      "sha256": "sha256:13f7a19759218744edc8c00e527061910803ab398b9e51054cafb4d61ed2977f",
+      "size": 2120,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocIndexRecoveryManifest.js",
+      "source": "packages/aiaudit/Audit/DocIndexRecoveryManifest.js",
+      "mode": "100644",
+      "sha256": "sha256:1239674a6edda0b7ad0e5704f7eef712e951d0b46753a1609f36cc144b917015",
+      "size": 17442,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocIndexRecoveryOrigin.js",
+      "source": "packages/aiaudit/Audit/DocIndexRecoveryOrigin.js",
+      "mode": "100644",
+      "sha256": "sha256:d1335ca95f418b6f1cb45ab6fd67f6c1ea420689104e50a7a213f4a9c5f6f8c9",
+      "size": 8953,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocIndexRecoveryRebind.js",
+      "source": "packages/aiaudit/Audit/DocIndexRecoveryRebind.js",
+      "mode": "100644",
+      "sha256": "sha256:71498e8d0ab32566605b0bc703823f09daded779687e50b22e846e9fa9e7e469",
+      "size": 6501,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocIndexRecoveryRender.js",
+      "source": "packages/aiaudit/Audit/DocIndexRecoveryRender.js",
+      "mode": "100644",
+      "sha256": "sha256:cc8c6799650873b390aa9183514eebe32e5925b4ad61c8363412b7beffa86e9a",
+      "size": 27233,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocIndexRepairCommand.js",
+      "source": "packages/aiaudit/Audit/DocIndexRepairCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:0f85ee03f40dd462b1955bd81b8978b09acf0ecdef0bf9076fd342ecc42ce5be",
+      "size": 39591,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocIndexTitleRepair.js",
+      "source": "packages/aiaudit/Audit/DocIndexTitleRepair.js",
+      "mode": "100644",
+      "sha256": "sha256:85bca022f5db4fb3aaf459e4a7d3ad866d7b40275cd813815c9a3fc4041dcf9b",
+      "size": 2375,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocLocalToolingAnchors.js",
+      "source": "packages/aiaudit/Audit/DocLocalToolingAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:bd533fd6a29504c6274f530007f2a1b1bce2a8eeae58eb8afe6a99446c1393b0",
+      "size": 860,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocLogicalInput.js",
+      "source": "packages/aiaudit/Audit/DocLogicalInput.js",
+      "mode": "100644",
+      "sha256": "sha256:f14136dec408b835ce44621cad2979efd135be3ff313364b9f6bc5d07ef86671",
+      "size": 4809,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocLogicalRendering.js",
+      "source": "packages/aiaudit/Audit/DocLogicalRendering.js",
+      "mode": "100644",
+      "sha256": "sha256:0f551260208857159a02c33702b89d2e5559d687520e15836ad34a9d3488e267",
+      "size": 11271,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocManagedBoundary.js",
+      "source": "packages/aiaudit/Audit/DocManagedBoundary.js",
+      "mode": "100644",
+      "sha256": "sha256:fb36d6298a4a9f9e56a2dd6a0f431c8ccbd31a83f1483734ee194d64fd9c822e",
+      "size": 3580,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocManagedRawChain.js",
+      "source": "packages/aiaudit/Audit/DocManagedRawChain.js",
+      "mode": "100644",
+      "sha256": "sha256:f5f0ed69a54ece3c8198f9d3907c8c783950375a6bc83d780be7ccb8a76d53b2",
+      "size": 29965,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocManagedWriteLock.js",
+      "source": "packages/aiaudit/Audit/DocManagedWriteLock.js",
+      "mode": "100644",
+      "sha256": "sha256:d79a68684c2da7e6a3653d89d485e0aff18d22cc1fe92661a209f8bcf6e3185a",
+      "size": 8609,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocMigrationOrigin.js",
+      "source": "packages/aiaudit/Audit/DocMigrationOrigin.js",
+      "mode": "100644",
+      "sha256": "sha256:70e08225f6a70643d162104e5760a18ccedc035b2db489271e79e99d67008518",
+      "size": 22507,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocMigrationOriginSource.js",
+      "source": "packages/aiaudit/Audit/DocMigrationOriginSource.js",
+      "mode": "100644",
+      "sha256": "sha256:e6943277b5ffd88c766df00fdee7bdddcfa6c48935aba9d3d5f7fbd97dda2522",
+      "size": 6978,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocOperationBinding.js",
+      "source": "packages/aiaudit/Audit/DocOperationBinding.js",
+      "mode": "100644",
+      "sha256": "sha256:9ae8e6b8ea05def7073d7e4d1d7099fb1550a3a80af6362591875650476c732e",
+      "size": 4615,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocOperationProof.js",
+      "source": "packages/aiaudit/Audit/DocOperationProof.js",
+      "mode": "100644",
+      "sha256": "sha256:8cfd69ad272ce49245dff600983a798e6e543559712d728cedaa5726bd19d52a",
+      "size": 2313,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocPhaseOptions.js",
+      "source": "packages/aiaudit/Audit/DocPhaseOptions.js",
+      "mode": "100644",
+      "sha256": "sha256:70dea22ed08cf732957479c0ad2024b4a7fcb3ad0e8bcf762fc598364bc2c67e",
+      "size": 5912,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocPlanGuidance.js",
+      "source": "packages/aiaudit/Audit/DocPlanGuidance.js",
+      "mode": "100644",
+      "sha256": "sha256:a938bfb72ca9bf01eb37f050174ef08ec2c4c4a2de612f1b764e8add3c3f93cc",
+      "size": 3568,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocPortableSessionBinding.js",
+      "source": "packages/aiaudit/Audit/DocPortableSessionBinding.js",
+      "mode": "100644",
+      "sha256": "sha256:62f42f090cfa7ec8b994d42308d2f77dd76f27954d17e0abb17ba88ff1fcc6ef",
+      "size": 37728,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocProofFileIdentity.js",
+      "source": "packages/aiaudit/Audit/DocProofFileIdentity.js",
+      "mode": "100644",
+      "sha256": "sha256:3620fa89769cdb363867e4d87d6091dd3519eef9f6b76c9482b6c841915aedef",
+      "size": 1664,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocProofPublication.js",
+      "source": "packages/aiaudit/Audit/DocProofPublication.js",
+      "mode": "100644",
+      "sha256": "sha256:c792443bf00abb0b83a9c0ea859584368bc8a2dd49057bae12f1fd023fa5b161",
+      "size": 10164,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocReadArchiveCommand.js",
+      "source": "packages/aiaudit/Audit/DocReadArchiveCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:1b718f176d2b388ca2e66b071aa473b87c8091f50864ce3e41c12d02a0592a07",
+      "size": 10489,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocRecoverAcceptanceCommand.js",
+      "source": "packages/aiaudit/Audit/DocRecoverAcceptanceCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:41ed3ccad1f38258d2b1fd675da7c515a9abc30fd22c74187b45c301a04b75dd",
+      "size": 17107,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocRecoveryIdentityProof.js",
+      "source": "packages/aiaudit/Audit/DocRecoveryIdentityProof.js",
+      "mode": "100644",
+      "sha256": "sha256:8149b36bd4c74585a3013bbdf1951908417e3ef3b216ee1cf53f2647ea109b7a",
+      "size": 25614,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocRefreshProofCommand.js",
+      "source": "packages/aiaudit/Audit/DocRefreshProofCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:c8e14f82b2f2a03f5a14ef728494c6b9b227c67a5b683aff3f2c4a513144324d",
+      "size": 14446,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocRetireAcceptanceCommand.js",
+      "source": "packages/aiaudit/Audit/DocRetireAcceptanceCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:8a93ddff4b1cba497e5a4e7da36a552f649414f8af3fb8f776afbf952b96f846",
+      "size": 12973,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSearchCommand.js",
+      "source": "packages/aiaudit/Audit/DocSearchCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:66ec236f34d3102c21fdf290e0cab4962aed361eceb66ab866bd37df750daef9",
+      "size": 4475,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSearchPagination.js",
+      "source": "packages/aiaudit/Audit/DocSearchPagination.js",
+      "mode": "100644",
+      "sha256": "sha256:ee5dd5fea90833bec27ed3cbb29326d847299701b9df4cc7058de8e9ce52195f",
+      "size": 778,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSectionLocator.js",
+      "source": "packages/aiaudit/Audit/DocSectionLocator.js",
+      "mode": "100644",
+      "sha256": "sha256:e2c268c6f16846207184b85e0ba5a4f6e460cd8c20043c5823630ed6531fc11e",
+      "size": 2799,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSessionBindingAdoption.js",
+      "source": "packages/aiaudit/Audit/DocSessionBindingAdoption.js",
+      "mode": "100644",
+      "sha256": "sha256:62d5b2c274fd205c51d8702052864dc03e1ee51f37e5483f5330fb587d3fedcb",
+      "size": 13870,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSessionRenameRetry.js",
+      "source": "packages/aiaudit/Audit/DocSessionRenameRetry.js",
+      "mode": "100644",
+      "sha256": "sha256:6e12ff11070dfa1f0192d162b190a0e7260432f0eff8c7de8af9bc6b7c72d509",
+      "size": 1835,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSessionStateIdentity.js",
+      "source": "packages/aiaudit/Audit/DocSessionStateIdentity.js",
+      "mode": "100644",
+      "sha256": "sha256:81acbe2caf93f4e84bf55737152cbc5343f316c04881d0de672207c10a44ec18",
+      "size": 762,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSessionStore.js",
+      "source": "packages/aiaudit/Audit/DocSessionStore.js",
+      "mode": "100644",
+      "sha256": "sha256:e47a1c6576990ded98dd50ceea2129e374090cc8fbdf3d07619b6f931c574486",
+      "size": 40950,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSingleWriteRecovery.js",
+      "source": "packages/aiaudit/Audit/DocSingleWriteRecovery.js",
+      "mode": "100644",
+      "sha256": "sha256:d9625b02067bd4c1559192dd49fbe0f77d80b9fdf277f760912262530d8da8f3",
+      "size": 17058,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSingleWriteTransaction.js",
+      "source": "packages/aiaudit/Audit/DocSingleWriteTransaction.js",
+      "mode": "100644",
+      "sha256": "sha256:63c1675470b92b76ef212349b3fa18adf13e56c3796082ffba070f837392e968",
+      "size": 11206,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSplitContract.js",
+      "source": "packages/aiaudit/Audit/DocSplitContract.js",
+      "mode": "100644",
+      "sha256": "sha256:0bdb0f7f0edead0189c76e8683c402a96e20581545df30ab08ad2ebd948bf628",
+      "size": 6277,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSplitSectionAnchors.js",
+      "source": "packages/aiaudit/Audit/DocSplitSectionAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:fec3c25fc6553404ce28f29be464b4e3b3ba71349ea4748972578f9592be16bf",
+      "size": 365,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocSplitSectionCommand.js",
+      "source": "packages/aiaudit/Audit/DocSplitSectionCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:09d624b0cea6104d314639729602327fb490827ec8f714fe388bef8916e220d2",
+      "size": 9754,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocTargetResolver.js",
+      "source": "packages/aiaudit/Audit/DocTargetResolver.js",
+      "mode": "100644",
+      "sha256": "sha256:c8775cb73f926626b2e4cf8515a034d36e714f193696770e564aca69efe1bb7e",
+      "size": 7931,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocTitleBodyRepair.js",
+      "source": "packages/aiaudit/Audit/DocTitleBodyRepair.js",
+      "mode": "100644",
+      "sha256": "sha256:b37cde841690d476df52d49730734b8919db67d852a8a6e32d3abf2e95a481e9",
+      "size": 6158,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DoctorEngineIdentity.js",
+      "source": "packages/aiaudit/Audit/DoctorEngineIdentity.js",
+      "mode": "100644",
+      "sha256": "sha256:f38784f5c0961a6d2079008c826de532fcf3bbaa9c11d3bc3435cd8f28ae06e7",
+      "size": 1802,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocTransactionRecovery.js",
+      "source": "packages/aiaudit/Audit/DocTransactionRecovery.js",
+      "mode": "100644",
+      "sha256": "sha256:b6e51857356611bcb1ec482f6f28720483a948dc65642776430d6379dd8b2faf",
+      "size": 38820,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocumentGate/DocumentGate.js",
+      "source": "packages/aiaudit/Audit/DocumentGate/DocumentGate.js",
+      "mode": "100644",
+      "sha256": "sha256:947660e825acbef9a6ccaee36f54e93752790a5131832bb7e92b2e00bc160cdb",
+      "size": 83329,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocumentGate/DocumentGateConfig.js",
+      "source": "packages/aiaudit/Audit/DocumentGate/DocumentGateConfig.js",
+      "mode": "100644",
+      "sha256": "sha256:627d38bf9824ab15cc8f8890b03e689a73478f6d3de24867f503baf1bf3e7c5d",
+      "size": 14177,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocumentGate/DocumentTemplateQuality.js",
+      "source": "packages/aiaudit/Audit/DocumentGate/DocumentTemplateQuality.js",
+      "mode": "100644",
+      "sha256": "sha256:935b731520263daf40e9db225cb375739999220cf199092208097ff079b77aaf",
+      "size": 12542,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocumentGate/MarkdownDocumentParser.js",
+      "source": "packages/aiaudit/Audit/DocumentGate/MarkdownDocumentParser.js",
+      "mode": "100644",
+      "sha256": "sha256:5300156e1253c35420a23f15cbc301a37c578e74d3c5343ca3f9c86204704258",
+      "size": 23461,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocumentGate/MarkdownLengthGovernanceAnchors.js",
+      "source": "packages/aiaudit/Audit/DocumentGate/MarkdownLengthGovernanceAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:6455d24bed2439557bf1210c383b053387177cb7abb9a76a1508ce9cedf1c6ff",
+      "size": 1802,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocumentGate/NonPlanAcceptancePolicy.js",
+      "source": "packages/aiaudit/Audit/DocumentGate/NonPlanAcceptancePolicy.js",
+      "mode": "100644",
+      "sha256": "sha256:8083ecec6381427b480a1e489bd4c7be426b72722fbc83701150c66d1a2113b0",
+      "size": 675,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocumentGate/ParentLeadBudgetAnchors.js",
+      "source": "packages/aiaudit/Audit/DocumentGate/ParentLeadBudgetAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:b235aad84466a7064554b24f5c587e58ddbd3a7825b3f08289476729a98f29d9",
+      "size": 578,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateAcceptanceRecords.js",
+      "source": "packages/aiaudit/Audit/DocUpdateAcceptanceRecords.js",
+      "mode": "100644",
+      "sha256": "sha256:4b969043b0076ce73e675ce67b8f222770c87681ecee4dcc63e7332b20016e66",
+      "size": 10808,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateApplyCommit.js",
+      "source": "packages/aiaudit/Audit/DocUpdateApplyCommit.js",
+      "mode": "100644",
+      "sha256": "sha256:a9ee58689d60ea47df1cb570e89daa1be39dda519e4fc6ee8e8f14d0995f4772",
+      "size": 7469,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateCapacityRepair.js",
+      "source": "packages/aiaudit/Audit/DocUpdateCapacityRepair.js",
+      "mode": "100644",
+      "sha256": "sha256:5940aebf8b4041334c59bd51683415d25d74570def18447400a195c18d1906c0",
+      "size": 6134,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateCommand.js",
+      "source": "packages/aiaudit/Audit/DocUpdateCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:adbf3b99679be852982f0da18f861566bfbf1588641c3956b411427a443721ec",
+      "size": 40919,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateFeatureStatusBatch.js",
+      "source": "packages/aiaudit/Audit/DocUpdateFeatureStatusBatch.js",
+      "mode": "100644",
+      "sha256": "sha256:db55903f5152f9a7c33040385a2c33c0c0073a5aae1b287fa0fd92129183eff8",
+      "size": 6146,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateLineReplacement.js",
+      "source": "packages/aiaudit/Audit/DocUpdateLineReplacement.js",
+      "mode": "100644",
+      "sha256": "sha256:6b0f2f90943c94d543db76f642db6798cca1ffca51c6be83cc0ceedb5c69b128",
+      "size": 4112,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateMetadata.js",
+      "source": "packages/aiaudit/Audit/DocUpdateMetadata.js",
+      "mode": "100644",
+      "sha256": "sha256:506596e095042fc2a4d6a47d2599ee7bde7ec06ce0852398ca54cf08bd5fb012",
+      "size": 10638,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateOptionalSection.js",
+      "source": "packages/aiaudit/Audit/DocUpdateOptionalSection.js",
+      "mode": "100644",
+      "sha256": "sha256:e238ee0ab920e748752464bfb9d9c5b5f0d5660eeb4068c959bef8dbb946b039",
+      "size": 4674,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdatePreviewGate.js",
+      "source": "packages/aiaudit/Audit/DocUpdatePreviewGate.js",
+      "mode": "100644",
+      "sha256": "sha256:bf916933b211fca9a8f2023ddd86c79dc3b1bd1d4fccc9af4322b66b33ea41e9",
+      "size": 4038,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateReceiptLifecycle.js",
+      "source": "packages/aiaudit/Audit/DocUpdateReceiptLifecycle.js",
+      "mode": "100644",
+      "sha256": "sha256:acc437de06954f8e7c95fd3e2315b029d228b3e31b88f4b76d8d0bd9e71963eb",
+      "size": 28153,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocUpdateSingleRendering.js",
+      "source": "packages/aiaudit/Audit/DocUpdateSingleRendering.js",
+      "mode": "100644",
+      "sha256": "sha256:147b6d2d1865f169fd34282a86c1d75ec635ebe0258a0d8be41a34c2e1097001",
+      "size": 7231,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/DocWriteGuard.js",
+      "source": "packages/aiaudit/Audit/DocWriteGuard.js",
+      "mode": "100644",
+      "sha256": "sha256:9dd626fccb6aa87049577e37fca7d361fb900fb56297a25d9c019fc0904ea3de",
+      "size": 2831,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EditorPrompts.js",
+      "source": "packages/aiaudit/Audit/EditorPrompts.js",
+      "mode": "100644",
+      "sha256": "sha256:bfda62dc9a54d0e39edc0e701f18ac4679e030a6367923250133f34c0f5d413b",
+      "size": 11749,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EditorSkills.js",
+      "source": "packages/aiaudit/Audit/EditorSkills.js",
+      "mode": "100644",
+      "sha256": "sha256:47a54adfcc1fc3f5daabba38ab13aa67d4e416e3339ca491de4eda7f6fba93e3",
+      "size": 19629,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EngineSnapshot.js",
+      "source": "packages/aiaudit/Audit/EngineSnapshot.js",
+      "mode": "100644",
+      "sha256": "sha256:539949787f6d73f97e633d72ac29669726cbb8110f78b74451948d31a7d633d1",
+      "size": 6293,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/CommandTelemetry.js",
+      "source": "packages/aiaudit/Audit/EventLog/CommandTelemetry.js",
+      "mode": "100644",
+      "sha256": "sha256:7fe2e502f9b15e73d8f3a3ca2fbd885f8d1a8703423506f7c6d5c4e2adceaeef",
+      "size": 10538,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/DiagnosticsCommand.js",
+      "source": "packages/aiaudit/Audit/EventLog/DiagnosticsCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:91aa514af26ccc51a1a0b6d641ed13ac98cee3ba623c9192f7469f6a435cb7f0",
+      "size": 4319,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/DiagnosticsOutputBudget.js",
+      "source": "packages/aiaudit/Audit/EventLog/DiagnosticsOutputBudget.js",
+      "mode": "100644",
+      "sha256": "sha256:5758fc58bd1d2c76ad36c82b4493eace8344b48a3ebe1804329205aa506e23df",
+      "size": 17466,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/DiagnosticsOutputBudgetAnchors.js",
+      "source": "packages/aiaudit/Audit/EventLog/DiagnosticsOutputBudgetAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:dcda4b01a770384b06c1406ef655c44fe0193ee0960d69e6fe24e6e1b405dab4",
+      "size": 395,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/EventQuery.js",
+      "source": "packages/aiaudit/Audit/EventLog/EventQuery.js",
+      "mode": "100644",
+      "sha256": "sha256:a465c7468debafe05c9e7c47f31b6a762ce68be23f88ac4b78c9abd004c8215d",
+      "size": 24638,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/EventSchema.js",
+      "source": "packages/aiaudit/Audit/EventLog/EventSchema.js",
+      "mode": "100644",
+      "sha256": "sha256:835634d4ce7edec7a8a54f55e3ddccccf7c6ab9986e15b630a4653388fad8a65",
+      "size": 21237,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/EventStats.js",
+      "source": "packages/aiaudit/Audit/EventLog/EventStats.js",
+      "mode": "100644",
+      "sha256": "sha256:3ba6ca84142d7df16e4c8d87a3baa0c8fd69a3e0b3b7a965721c7022fde37087",
+      "size": 26355,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/ProjectEventStore.js",
+      "source": "packages/aiaudit/Audit/EventLog/ProjectEventStore.js",
+      "mode": "100644",
+      "sha256": "sha256:c905acd2e72c4cac957b23d8a44b8ec908d412cd8c6bdc367be794f8d76d55c2",
+      "size": 16741,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/ProjectIdentity.js",
+      "source": "packages/aiaudit/Audit/EventLog/ProjectIdentity.js",
+      "mode": "100644",
+      "sha256": "sha256:22e2fc0bcd6bbd2753f9293a7a65d4acb61ede3ce53cc4bddf703795ab6856ff",
+      "size": 2215,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EventLog/QuerySnapshotStore.js",
+      "source": "packages/aiaudit/Audit/EventLog/QuerySnapshotStore.js",
+      "mode": "100644",
+      "sha256": "sha256:89d4eb2a678e1ec3235a1b2ad59e662e8216c4361a93858a32aac5b332e784c2",
+      "size": 8390,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/FastVerifyProofCloseoutAnchors.js",
+      "source": "packages/aiaudit/Audit/FastVerifyProofCloseoutAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:3322c68e705edbebfd7c2fd9719fa507249d7ff37091a145bc6a98e5c0e298d3",
+      "size": 360,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/FileUtils.js",
+      "source": "packages/aiaudit/Audit/FileUtils.js",
+      "mode": "100644",
+      "sha256": "sha256:10777872aaa2ed140361fbb623fc8d750d7158776a524459e3a45dd63445fcaa",
+      "size": 1704,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/GitCaseReplacement.js",
+      "source": "packages/aiaudit/Audit/GitCaseReplacement.js",
+      "mode": "100644",
+      "sha256": "sha256:b09c3e433d23bcbaecf2f7873cad0b2986bfbe54ef24ba037ff9ee7782f1a8bb",
+      "size": 3070,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/GitUtils.js",
+      "source": "packages/aiaudit/Audit/GitUtils.js",
+      "mode": "100644",
+      "sha256": "sha256:0a254839322e0ba7e51e8e6032aeecd73d33cb16a95e2c9080d1886554b30d6b",
+      "size": 17840,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/HostBootstrap.js",
+      "source": "packages/aiaudit/Audit/HostBootstrap.js",
+      "mode": "100644",
+      "sha256": "sha256:2bf2fc6b8d956f8f320b74c462d457fc779e461b7b2693ab1dd8aa69bfed67e7",
+      "size": 42773,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/HostConfigScaffold.js",
+      "source": "packages/aiaudit/Audit/HostConfigScaffold.js",
+      "mode": "100644",
+      "sha256": "sha256:6aa591b8de2f5e2e4227fa6a0b5412f5d7ef80748ec73890b2cb9c9d6b104211",
+      "size": 29442,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/HostUpgradeArtifacts.js",
+      "source": "packages/aiaudit/Audit/HostUpgradeArtifacts.js",
+      "mode": "100644",
+      "sha256": "sha256:121a889e975fab7b5fae6681080f12c9af508744da176cfa705faf069380d6e2",
+      "size": 735,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/LargeFieldPolicy.js",
+      "source": "packages/aiaudit/Audit/LargeFieldPolicy.js",
+      "mode": "100644",
+      "sha256": "sha256:d8da980ddfcd9a672423f19a83ddafef903fae770fd8b23749af7e2671b3e8cf",
+      "size": 2581,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/LowFrictionDefaultWorkflowAnchors.js",
+      "source": "packages/aiaudit/Audit/LowFrictionDefaultWorkflowAnchors.js",
+      "mode": "100644",
+      "sha256": "sha256:829a9c9693d732346daf2520028c1312cbe8db43b159fedc4c7745de0b492bea",
+      "size": 334,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/MetadataInputCompatibility.js",
+      "source": "packages/aiaudit/Audit/MetadataInputCompatibility.js",
+      "mode": "100644",
+      "sha256": "sha256:44b4b9347e417fbec000951163a528a11ea60b2efac72131d2c292a9b6ff509c",
+      "size": 4036,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Profiles/aiep-doc-engineering.profile.json",
+      "source": "packages/aiaudit/Audit/Profiles/aiep-doc-engineering.profile.json",
+      "mode": "100644",
+      "sha256": "sha256:4ffe7b6b907c8d6ba9d194db5fda14b6501f80ab7010555ba2f127b2149fb628",
+      "size": 658,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Profiles/conformance-archived.profile.json",
+      "source": "packages/aiaudit/Audit/Profiles/conformance-archived.profile.json",
+      "mode": "100644",
+      "sha256": "sha256:f919b2f0c6ffbf82760e9f3ff71970ad21020e447a31ce6be12269b3c1b8e6c0",
+      "size": 245,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Profiles/ProfileLoader.js",
+      "source": "packages/aiaudit/Audit/Profiles/ProfileLoader.js",
+      "mode": "100644",
+      "sha256": "sha256:262cff64fd7b87d11216c5862d5c2bec863b0f9a39796e69995212f8199d60ee",
+      "size": 7221,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/ProjectDocumentTemplates.js",
+      "source": "packages/aiaudit/Audit/ProjectDocumentTemplates.js",
+      "mode": "100644",
+      "sha256": "sha256:43405aedb6d4c3bd19d939662b192b8e58ccec2add119bb4a03476fd270e643e",
+      "size": 972,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/ProtectedGitChanges.js",
+      "source": "packages/aiaudit/Audit/ProtectedGitChanges.js",
+      "mode": "100644",
+      "sha256": "sha256:42c79e6d3e462f07ad832b4441f574a41317d4c4e9fc55607d4fde64f1f6f967",
+      "size": 3382,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/ReportPrinter.js",
+      "source": "packages/aiaudit/Audit/ReportPrinter.js",
+      "mode": "100644",
+      "sha256": "sha256:0d40a3aa97c7aef9723a6ae2c58585096d602a81f15716e00449f069366e785a",
+      "size": 11059,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/RuleAllowlistPolicy.js",
+      "source": "packages/aiaudit/Audit/RuleAllowlistPolicy.js",
+      "mode": "100644",
+      "sha256": "sha256:d0ba595350231d09973bc0398c0f1e3a9916671e95920fc8e44af2abc6b526d0",
+      "size": 10943,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/RuleLevelPolicy.js",
+      "source": "packages/aiaudit/Audit/RuleLevelPolicy.js",
+      "mode": "100644",
+      "sha256": "sha256:5b6e183b382b043196c7a3003557235d8f02a81fcac20f2b9b24c2480b34a1d7",
+      "size": 1167,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/RuleRunner.js",
+      "source": "packages/aiaudit/Audit/RuleRunner.js",
+      "mode": "100644",
+      "sha256": "sha256:7b3483b43918e79be7770829799ddae91fafcc1d51429d130c21cf2412ea315c",
+      "size": 27310,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ChangedDocOpProofRules.js",
+      "source": "packages/aiaudit/Audit/Rules/ChangedDocOpProofRules.js",
+      "mode": "100644",
+      "sha256": "sha256:fff521112026b409aeb45d109a9e8a82d1463ef79db93705d818ddd83cfeadc8",
+      "size": 31418,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ChildProcessBindingScope.js",
+      "source": "packages/aiaudit/Audit/Rules/ChildProcessBindingScope.js",
+      "mode": "100644",
+      "sha256": "sha256:55b81e247c6d148edabb3af71bd420abaf45efeee60a01f2f30e08ac19a450d1",
+      "size": 1038,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ChildProcessCallSafety.js",
+      "source": "packages/aiaudit/Audit/Rules/ChildProcessCallSafety.js",
+      "mode": "100644",
+      "sha256": "sha256:83a9158c5e44266fc8131bf4b5bc7d88210e7888ccf160c71136df1d1befcb3b",
+      "size": 37370,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ConfigGovernanceRules.js",
+      "source": "packages/aiaudit/Audit/Rules/ConfigGovernanceRules.js",
+      "mode": "100644",
+      "sha256": "sha256:1a31440550ee43f901a45ce1f2e7cf32504338e334115d3aecb8953e15031819",
+      "size": 3658,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ConfigRelaxationRules.js",
+      "source": "packages/aiaudit/Audit/Rules/ConfigRelaxationRules.js",
+      "mode": "100644",
+      "sha256": "sha256:af6bf0c1637c23f4d5ab7f3394a60170bc52f4b43fceb3ce018a8a18ee0d19c7",
+      "size": 7073,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ConfigurableRules.js",
+      "source": "packages/aiaudit/Audit/Rules/ConfigurableRules.js",
+      "mode": "100644",
+      "sha256": "sha256:69924e4e44b95d4c078f58669aa5cc37be5ed867cdb606f462725f76e8a17ed6",
+      "size": 38595,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/DocAnchorRules.js",
+      "source": "packages/aiaudit/Audit/Rules/DocAnchorRules.js",
+      "mode": "100644",
+      "sha256": "sha256:45defa497b142d099d52eafe17d31a6d9fb9982387dce710c2a18196e5fdc1fd",
+      "size": 25345,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/DocEngineeringRules.js",
+      "source": "packages/aiaudit/Audit/Rules/DocEngineeringRules.js",
+      "mode": "100644",
+      "sha256": "sha256:8921ccd8144343e805e92faa0c07797cb5d4242264c44fc67056b0ecf4e0961b",
+      "size": 11692,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/DocSeedProofVerifier.js",
+      "source": "packages/aiaudit/Audit/Rules/DocSeedProofVerifier.js",
+      "mode": "100644",
+      "sha256": "sha256:01e8bc1ae904d3d80a08463c9431f0a4b3dac9e61d10d5a9214f2c4958c20d53",
+      "size": 19175,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/DocumentRules.js",
+      "source": "packages/aiaudit/Audit/Rules/DocumentRules.js",
+      "mode": "100644",
+      "sha256": "sha256:2d86b8b3e8d331805d343675d77a39cf777924a90cd2dd2871d3fb9a462a9b95",
+      "size": 35265,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/DocWriteProofRules.js",
+      "source": "packages/aiaudit/Audit/Rules/DocWriteProofRules.js",
+      "mode": "100644",
+      "sha256": "sha256:6befa47ab815704c3aca617a4920742aa8c838960fe6a0eb8540015b5027695b",
+      "size": 33719,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/DocWriteRecoveryProofs.js",
+      "source": "packages/aiaudit/Audit/Rules/DocWriteRecoveryProofs.js",
+      "mode": "100644",
+      "sha256": "sha256:fe1d5d41451a5e113462d8e4d0cf7251e021bfc935d6ea7416f3e0ad1d524a07",
+      "size": 9965,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/EncodingValidityRule.js",
+      "source": "packages/aiaudit/Audit/Rules/EncodingValidityRule.js",
+      "mode": "100644",
+      "sha256": "sha256:c5652822d46e5b8049b8720b9a8b8de7d98b5f82ef1c265975013411e17a8a48",
+      "size": 7201,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/JavaScriptSourceMask.js",
+      "source": "packages/aiaudit/Audit/Rules/JavaScriptSourceMask.js",
+      "mode": "100644",
+      "sha256": "sha256:4eceaec17228844ad78a5678c4ae27abbb2ad8847319f97d0f66f4999b3b3a03",
+      "size": 5255,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ManagedPackagesRule.js",
+      "source": "packages/aiaudit/Audit/Rules/ManagedPackagesRule.js",
+      "mode": "100644",
+      "sha256": "sha256:502ab3930f3614f7243d83e7c2b335f5104dcaef62758017c3786e4c785a1f70",
+      "size": 15381,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/P1Rules.js",
+      "source": "packages/aiaudit/Audit/Rules/P1Rules.js",
+      "mode": "100644",
+      "sha256": "sha256:56ef9637f9a4c651a8b6f888c28258a55fb0cfa59d0e22bbea385a6507669d94",
+      "size": 28133,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/PlanAcceptanceOrder.js",
+      "source": "packages/aiaudit/Audit/Rules/PlanAcceptanceOrder.js",
+      "mode": "100644",
+      "sha256": "sha256:05d3fe80dc4eec03ce71dd8a9fe3ffc5c9963c9d0e7df9855544bd987616e0f7",
+      "size": 695,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/PlanAcceptanceRules.js",
+      "source": "packages/aiaudit/Audit/Rules/PlanAcceptanceRules.js",
+      "mode": "100644",
+      "sha256": "sha256:cc833acfd66d710abe4a2c39394d965541d54fe9fce5678a0d066a1b7332a436",
+      "size": 13218,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/ProjectPolicyRules.js",
+      "source": "packages/aiaudit/Audit/Rules/ProjectPolicyRules.js",
+      "mode": "100644",
+      "sha256": "sha256:53027009f9d445c5abfa2bde6eed39653e559c531df957bc085d12dee601322a",
+      "size": 37659,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/RandomnessSecurity.js",
+      "source": "packages/aiaudit/Audit/Rules/RandomnessSecurity.js",
+      "mode": "100644",
+      "sha256": "sha256:3e85d5c219f0fb1a9e7befda004d89742747a79a3daaf5b282b67d013e7045b7",
+      "size": 7269,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Rules/TemplateBindingRule.js",
+      "source": "packages/aiaudit/Audit/Rules/TemplateBindingRule.js",
+      "mode": "100644",
+      "sha256": "sha256:4808f9d30846898886111b28238c59338614590c893f44831351fa85a6539cc8",
+      "size": 4437,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Security/StagedSecretsCommand.js",
+      "source": "packages/aiaudit/Audit/Security/StagedSecretsCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:45056995b1a6b27147d4cfbb9754c1e63ec8ba0546a18bb666b40cecc8bc6054",
+      "size": 5797,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/SecurityRawSnapshot.js",
+      "source": "packages/aiaudit/Audit/SecurityRawSnapshot.js",
+      "mode": "100644",
+      "sha256": "sha256:6987e20e8ddb5768bc1166e5af152018993ba2d17dd1334667b32701af57d273",
+      "size": 16144,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/StagedGitScope.js",
+      "source": "packages/aiaudit/Audit/StagedGitScope.js",
+      "mode": "100644",
+      "sha256": "sha256:444339b73bf7bdba1dd69e5eda1462c0cb21c28e61304cd903c0709b1ce0dc3a",
+      "size": 12893,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/StateDocSharding.js",
+      "source": "packages/aiaudit/Audit/StateDocSharding.js",
+      "mode": "100644",
+      "sha256": "sha256:0feae2445f453867c133cf5481b4570513fe195718958cacf01c2b599dde6af5",
+      "size": 29037,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/StrictPreset.js",
+      "source": "packages/aiaudit/Audit/StrictPreset.js",
+      "mode": "100644",
+      "sha256": "sha256:6dbc160e0071eeffc9a5b6b068ace096cfbdda679722cb011e7d6c130fbadd2f",
+      "size": 4112,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/CanonicalHash.js",
+      "source": "packages/aiaudit/Audit/Template/CanonicalHash.js",
+      "mode": "100644",
+      "sha256": "sha256:2bb84eec98633f9c94e6446685d01557da1448c3ef7ed748d1f1b38e71dd6a9d",
+      "size": 1196,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/DocumentGate.Defaults.json",
+      "source": "packages/aiaudit/Audit/Template/DocumentGate.Defaults.json",
+      "mode": "100644",
+      "sha256": "sha256:e3889d84cc643b82a92e7e508efcc0517e924227ed30420ef73ce2da94e71f81",
+      "size": 304,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/GenerateAllowlist.js",
+      "source": "packages/aiaudit/Audit/Template/GenerateAllowlist.js",
+      "mode": "100644",
+      "sha256": "sha256:eea23d853097a9297285697810322295de73260ecf8b0b7ffea773412d26b098",
+      "size": 3641,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/SystemTemplatesCommon.js",
+      "source": "packages/aiaudit/Audit/Template/SystemTemplatesCommon.js",
+      "mode": "100644",
+      "sha256": "sha256:7f2a04cf69949409814a25471b88cf04dc3b5ab8dc9190023f864b29a704d2e0",
+      "size": 3692,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/TemplateAllowlist.json",
+      "source": "packages/aiaudit/Audit/Template/TemplateAllowlist.json",
+      "mode": "100644",
+      "sha256": "sha256:b7526c6599a5be38ad6c7ff8111e8af6ae4e31f414869bb6890b6a7a863a03cf",
+      "size": 26680,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/TemplateContractConstants.json",
+      "source": "packages/aiaudit/Audit/Template/TemplateContractConstants.json",
+      "mode": "100644",
+      "sha256": "sha256:c2d35a8cedf11a996c5698a0f1deefdc64ff38283562b6f213dbe049a83fc028",
+      "size": 2038,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/TemplateContractPaths.js",
+      "source": "packages/aiaudit/Audit/Template/TemplateContractPaths.js",
+      "mode": "100644",
+      "sha256": "sha256:a1884cc99835ef7a25dbe59e8e8f8d8d7154c88efd6369bb7a59d3e61ffaebcf",
+      "size": 4826,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/TemplateFieldSchema.js",
+      "source": "packages/aiaudit/Audit/Template/TemplateFieldSchema.js",
+      "mode": "100644",
+      "sha256": "sha256:092fa2ac17033e29e3759a9268a86855dafc033ff997ccf3ac3a7a3c62553a19",
+      "size": 17887,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/TemplateLoader.js",
+      "source": "packages/aiaudit/Audit/Template/TemplateLoader.js",
+      "mode": "100644",
+      "sha256": "sha256:690533b500de28100b97dc696cf17dce7b63f63f81521ab205d639182b6181a5",
+      "size": 25160,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/Template/TemplateValidator.js",
+      "source": "packages/aiaudit/Audit/Template/TemplateValidator.js",
+      "mode": "100644",
+      "sha256": "sha256:dc4c553d3e1e98a0ee365c012d1c1e45b7b50c3927839c04a89888d433f95dee",
+      "size": 7256,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/CanonicalJsonV1.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/CanonicalJsonV1.js",
+      "mode": "100644",
+      "sha256": "sha256:f7760fc68edc322a1929955f9e8c17e272c4bf455127fa093b8f5bd7ac3b7546",
+      "size": 2856,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/ConfigSnapshot.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/ConfigSnapshot.js",
+      "mode": "100644",
+      "sha256": "sha256:977ebc2567fca7a7880a9579c711b70365e45f0f2265c00a2392c267c965ee1f",
+      "size": 3927,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/Dcf.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/Dcf.js",
+      "mode": "100644",
+      "sha256": "sha256:a4a917af403cb30704496226b53aa05d588fe21b9f083c6125b989e08bcd575b",
+      "size": 7022,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/Hashes.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/Hashes.js",
+      "mode": "100644",
+      "sha256": "sha256:1d7bb8d9884d9e4372d3a23ff2fa08770042cd4ca348da0f05b15ddaa8ab33c2",
+      "size": 3646,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/LevelMap.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/LevelMap.js",
+      "mode": "100644",
+      "sha256": "sha256:8791cc6867a2464f1636069b6e09bf11793188cca454c11c377948b25ea9f97a",
+      "size": 1270,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/NumericIdRegistry.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/NumericIdRegistry.js",
+      "mode": "100644",
+      "sha256": "sha256:7085a561eadfe7356d9423abfd4e5eac10c5b7ab0fd201fb8621c067935fd72e",
+      "size": 2841,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/OutputPayload.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/OutputPayload.js",
+      "mode": "100644",
+      "sha256": "sha256:84c82328115d58433be11afd1a260cd4362add488022ee254d77492294fbdc5c",
+      "size": 2207,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/TrustLoopEnv.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/TrustLoopEnv.js",
+      "mode": "100644",
+      "sha256": "sha256:f0d1a800475b74cf6a983a5374fb7e60b71875f923e67c6603b7a0e4dd19500e",
+      "size": 1711,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/VerifyArtifacts.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/VerifyArtifacts.js",
+      "mode": "100644",
+      "sha256": "sha256:a152f20193e91ab373a0ff1e52302b96ea42345a2fa3327320218db405fc4b97",
+      "size": 14222,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/VerifyTrustArtifactsCli.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/VerifyTrustArtifactsCli.js",
+      "mode": "100644",
+      "sha256": "sha256:e8fb7ab6c10f0aabaf2cd18c2703a8674fd0254fbac1107e1196ce1524f79f01",
+      "size": 1301,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/VerifyTrustArtifactsCommand.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/VerifyTrustArtifactsCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:7f66219f1f112f18edab69e117b6e50fba46c763d9837f2cdcbd04c58a05a3bb",
+      "size": 5402,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/TrustLoop/WriteArtifacts.js",
+      "source": "packages/aiaudit/Audit/TrustLoop/WriteArtifacts.js",
+      "mode": "100644",
+      "sha256": "sha256:8595ccbc7b2f194933c6efb36e5257a4604858acfac8c804f3aab9342f8e3f9b",
+      "size": 3133,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/VerifyCommand.js",
+      "source": "packages/aiaudit/Audit/VerifyCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:d010638e2f597b1373c30522192356f189405f9a6a2b7459465b7bddf94f1395",
+      "size": 9546,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "AuditDefaults.config.js",
+      "source": "packages/aiaudit/AuditDefaults.config.js",
+      "mode": "100644",
+      "sha256": "sha256:2ed1290323f7b78590a9f4d3b9a4c139748367802630745a75ea6c91ba15d249",
+      "size": 10449,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/AGENTS.global.md",
+      "source": "packages/aiaudit/bootstrap/AGENTS.global.md",
+      "mode": "100644",
+      "sha256": "sha256:0327a0b29bbed56d06a98379749dc9dbad899d27213d6550045c6dbb578e193f",
+      "size": 9556,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/AGENTS.host.md",
+      "source": "packages/aiaudit/bootstrap/AGENTS.host.md",
+      "mode": "100644",
+      "sha256": "sha256:09a55f11bae486890db6887742a3d9f942723182c05f340360b4521384d23b1e",
+      "size": 26183,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/AiAudit.host.defaults.js",
+      "source": "packages/aiaudit/bootstrap/AiAudit.host.defaults.js",
+      "mode": "100644",
+      "sha256": "sha256:dc44a7f90a8339adc0f26286e7e01f0e4b104f59910b1cf31d8005a3855e7a38",
+      "size": 8315,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/Architecture.md",
+      "source": "packages/aiaudit/bootstrap/docs/Architecture.md",
+      "mode": "100644",
+      "sha256": "sha256:6bcfbef1fddb55e4479a65c73b6643ffd6c0dc33f1bb9416944c0f1f1609b285",
+      "size": 5028,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/Commands.md",
+      "source": "packages/aiaudit/bootstrap/docs/Commands.md",
+      "mode": "100644",
+      "sha256": "sha256:de855c127aa5db11987640b389a0cbfbe015cefaff308aed78d21b0d022841db",
+      "size": 19046,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/Protocol.md",
+      "source": "packages/aiaudit/bootstrap/docs/Protocol.md",
+      "mode": "100644",
+      "sha256": "sha256:61e09c9434abf2f59a03350de091618cdc421594192706362338d83152630eb3",
+      "size": 7375,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/root/lessons/0000-index-lessons.md",
+      "source": "packages/aiaudit/bootstrap/docs/root/lessons/0000-index-lessons.md",
+      "mode": "100644",
+      "sha256": "sha256:4648beb0928170640e4936a795359491645e19561eca42f59f94a9b3093619a8",
+      "size": 3548,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/root/log/0000-index-log.md",
+      "source": "packages/aiaudit/bootstrap/docs/root/log/0000-index-log.md",
+      "mode": "100644",
+      "sha256": "sha256:302df1ef6b02d4441c045c4058e43b2c4dc280f54ef7763b327ef7e4c6d36666",
+      "size": 4176,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/root/progress/0000-index-progress.md",
+      "source": "packages/aiaudit/bootstrap/docs/root/progress/0000-index-progress.md",
+      "mode": "100644",
+      "sha256": "sha256:c0724c9b1177425f835172fc3510302c9bae308a9fceb1696f52c9e8020273df",
+      "size": 3915,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/root/tasklist/0000-index-tasklist.md",
+      "source": "packages/aiaudit/bootstrap/docs/root/tasklist/0000-index-tasklist.md",
+      "mode": "100644",
+      "sha256": "sha256:ef28d6ef166270b0a580b34edb3e4bcae006c4b8e15005882bd6eee378980de3",
+      "size": 3629,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/docs/Rules.md",
+      "source": "packages/aiaudit/bootstrap/docs/Rules.md",
+      "mode": "100644",
+      "sha256": "sha256:3b4e686d4c354fce907dad52a4e9f4748d9745af4882b1cac8405530d1445f9e",
+      "size": 9746,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/FactoryDocHashes.json",
+      "source": "packages/aiaudit/bootstrap/FactoryDocHashes.json",
+      "mode": "100644",
+      "sha256": "sha256:29a78c7af65cf099497ca64e03273b2e89506909fdbb2b04dc696308170ce508",
+      "size": 8827,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "bootstrap/README.host.md",
+      "source": "packages/aiaudit/bootstrap/README.host.md",
+      "mode": "100644",
+      "sha256": "sha256:5c899275f494d403661070439da67f9f5011885717ebe64142160ac34cd040f0",
+      "size": 10755,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "CHANGELOG.md",
+      "source": "CHANGELOG.md",
+      "mode": "100644",
+      "sha256": "sha256:b6fbb419f2f499dfff05d23d404d2354d6a82d52cea69864a08de4e15107fbb8",
+      "size": 3690,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "CliText.js",
+      "source": "packages/aiaudit/CliText.js",
+      "mode": "100644",
+      "sha256": "sha256:75f1f7684fc334c60547fdc95a4f1033622452fc1c433724e85e0830339c4ac2",
+      "size": 39810,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "CONTRIBUTING.md",
+      "source": "CONTRIBUTING.md",
+      "mode": "100644",
+      "sha256": "sha256:7b98cb1b71d8bf204ae67bed3d746cfb8b7d44f3522a60d7f284767d6345a746",
+      "size": 2671,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "docs/gate.png",
+      "source": "docs/gate.png",
+      "mode": "100644",
+      "sha256": "sha256:af99940d92cbcd31fb47321bc2e6a44e7cf67ad4b8bbd04b6b30606c677eaa1a",
+      "size": 62430,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "docs/index.html",
+      "source": "docs/index.html",
+      "mode": "100644",
+      "sha256": "sha256:a3c33d7cfb15ecb98caa3bba9f1793a262886a1dd64c7263defb3d62008f0c8b",
+      "size": 35954,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "docs/short.html",
+      "source": "docs/short.html",
+      "mode": "100644",
+      "sha256": "sha256:9745a97d9a62381130ce1b7b8ed972ed7a08c9a2b9cb282ad3f2f1296150c2e8",
+      "size": 25255,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/CheckPrCoreDeclaration.js",
+      "source": "packages/aiaudit/GitHooks/CheckPrCoreDeclaration.js",
+      "mode": "100644",
+      "sha256": "sha256:12024f11df99a0f58ea8374007b45e3fcd9a8160a0caf8cdc30380fcaca33e9d",
+      "size": 2117,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/CheckPrTplDeclaration.js",
+      "source": "packages/aiaudit/GitHooks/CheckPrTplDeclaration.js",
+      "mode": "100644",
+      "sha256": "sha256:dea5bcb19f9d0d12ca6039b6fc42080fecf9abc0f9c7b7df1bc56869aa881396",
+      "size": 1838,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/CommitMsg.js",
+      "source": "packages/aiaudit/GitHooks/CommitMsg.js",
+      "mode": "100644",
+      "sha256": "sha256:01bdb012873612c43c26f1fa00eda30c4aaba2dceee5feb1dbe5452e6f48eb5e",
+      "size": 374,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/CommitMsgCommand.js",
+      "source": "packages/aiaudit/GitHooks/CommitMsgCommand.js",
+      "mode": "100644",
+      "sha256": "sha256:c73961abdf66b27127c11e3741018a6824365712c368409f4c0e3fad73b512f5",
+      "size": 3145,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/InstallHooks.js",
+      "source": "packages/aiaudit/GitHooks/InstallHooks.js",
+      "mode": "100644",
+      "sha256": "sha256:d87499b03ef559d99ac79ea6e7dfe7e76dfeae6306be4a1a4475303963444584",
+      "size": 1048,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/PreCommit.js",
+      "source": "packages/aiaudit/GitHooks/PreCommit.js",
+      "mode": "100644",
+      "sha256": "sha256:bf3b8a5182fb028a636ab0aba9ff16626ec5faee11f0f35a8589955d172bd88d",
+      "size": 2904,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/Shared/CoreAuditPaths.js",
+      "source": "packages/aiaudit/GitHooks/Shared/CoreAuditPaths.js",
+      "mode": "100644",
+      "sha256": "sha256:4ec5ec15b7a528d19db5e94cd4e214b089345e47d87eff77fb9ae3f55e52e0b9",
+      "size": 895,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/Shared/GitHookPaths.js",
+      "source": "packages/aiaudit/GitHooks/Shared/GitHookPaths.js",
+      "mode": "100644",
+      "sha256": "sha256:55f6c15dd5aff248a59803b96387f4352300ecb94e6aa434bfdfe39e484060e5",
+      "size": 1456,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GitHooks/Shared/TemplateContractPaths.js",
+      "source": "packages/aiaudit/GitHooks/Shared/TemplateContractPaths.js",
+      "mode": "100644",
+      "sha256": "sha256:21a7efdc896ad0b2832ea58968a66f84ad53d8fa55e38f908b54ce4bd8d0f876",
+      "size": 186,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "GUIDE.md",
+      "source": "packages/aiaudit/README.md",
+      "mode": "100644",
+      "sha256": "sha256:e536341add42a48ac58e028a2915673d49688665f3b4b42c1d513641f125374a",
+      "size": 18639,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "LICENSE",
+      "source": "packages/aiaudit/LICENSE",
+      "mode": "100644",
+      "sha256": "sha256:04a77b9624ffec334d8c36591712ebdc524097668edb697a859cc4eb6080a724",
+      "size": 11337,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "package-lock.json",
+      "source": "package-lock.json",
+      "mode": "100644",
+      "sha256": "sha256:3e9d7c9f82a33abd2e48a9078f3f375bf0fe932706b8ed535b90c32d215a7e07",
+      "size": 73299,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "package.json",
+      "source": "packages/aiaudit/package.json",
+      "mode": "100644",
+      "sha256": "sha256:da04f46655cb6181c72af303e0eeb6320b05c2c7ffe6523ec93aebfccbdffe03",
+      "size": 1863,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "README.en.md",
+      "source": "README.en.md",
+      "mode": "100644",
+      "sha256": "sha256:8a3e4333e371a5b0910fd69656c6e011b15adf192a77b88915cdac394c62eceb",
+      "size": 6502,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "README.md",
+      "source": "README.md",
+      "mode": "100644",
+      "sha256": "sha256:b597aa79f30824e9dc90a320e96e02c647982bcdc3a04a52f1bba8bca6c67a5e",
+      "size": 6729,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "Schemas/aiep.config.schema.json",
+      "source": "packages/aiaudit/Schemas/aiep.config.schema.json",
+      "mode": "100644",
+      "sha256": "sha256:9dbc38c1c4aa20e5947577420be39b9a9c2777572ff21ddb80f9f7765c87874f",
+      "size": 1730,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Schemas/aiep.front-matter.schema.json",
+      "source": "packages/aiaudit/Schemas/aiep.front-matter.schema.json",
+      "mode": "100644",
+      "sha256": "sha256:085631e56ded329293a4c6342895fc4ade9c34c0a9e69157858da28b13e5d780",
+      "size": 1679,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Schemas/aiep.manifest.schema.json",
+      "source": "packages/aiaudit/Schemas/aiep.manifest.schema.json",
+      "mode": "100644",
+      "sha256": "sha256:15b82d645b0e98beca809fdac1ed213c49248e10e47b90b0da8283e788031b7d",
+      "size": 1900,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Schemas/aiep.proof-entry.schema.json",
+      "source": "packages/aiaudit/Schemas/aiep.proof-entry.schema.json",
+      "mode": "100644",
+      "sha256": "sha256:23d30f16778183431b03c8976ab59f7f0b956514984eb41de15b02d1d47b9d0b",
+      "size": 1737,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "SECURITY.md",
+      "source": "SECURITY.md",
+      "mode": "100644",
+      "sha256": "sha256:7d6074f3187a8fcf46f269247f0272b91883bc3869d6123fe5cc708ec6999bea",
+      "size": 1557,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "TemplateDiff/RunDiff.js",
+      "source": "packages/aiaudit/TemplateDiff/RunDiff.js",
+      "mode": "100644",
+      "sha256": "sha256:1e55d6f76b47909f68dd0553e527bdbd9a2b0e363e4057f749e5b70ea34fcfa7",
+      "size": 5183,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "TemplateDiff/TemplateSemanticDiff.js",
+      "source": "packages/aiaudit/TemplateDiff/TemplateSemanticDiff.js",
+      "mode": "100644",
+      "sha256": "sha256:853fbd241f4b3cdbca949b31bd0270e5432ab4965661958cfbdd7ebb8148f55b",
+      "size": 22853,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-architecture/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-architecture/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:6e5027c839781859591f1bbaf1890edf777bf2411f721060ddc134555486fec1",
+      "size": 4864,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-brainstorm/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-brainstorm/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:f1fdd7ee20bae90b8cd53684939494a24b901c38dc0df11f28bb5edab020ef3f",
+      "size": 4264,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-coding/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-coding/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:0e51771e07e133584d055a19784410aa60b0ad459c06c7d29fd1f77cb49c3088",
+      "size": 4509,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-commit/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-commit/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:62c9953747ce2be9364bd6a304363a8c07cfc1d78b95253cb35afd12ecfb4be8",
+      "size": 5331,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-context-budget/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-context-budget/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:b9cdd14769046c475c43a64111e47f0808d5f5e9bb06292448882c9f5efb1f1b",
+      "size": 4304,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-debug/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-debug/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:24506f8b37c00f61a173200c943d312dc98d02b278272a0c8a53548afae41cb5",
+      "size": 4321,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-dependency/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-dependency/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:1c6e2c2d2c8fd091c3766a93d5867df8e3d9dc39e14e38c66ef37ac93d76a9d2",
+      "size": 7521,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-doc-first/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-doc-first/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:60cea203a2c657f9fe2c751202ef213781bcbd2cf27e799c309c2963aad08f2a",
+      "size": 4467,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-docs/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-docs/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:cf0889e546923ad0c950ce4d3d7e9a3ae3f9a30cc78c2ae792dc28f2c4d14c43",
+      "size": 6373,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-engineering/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-engineering/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:a5ed853a5efa800a2d8f394c09c93d0bed36744688c354a90cb305117e1fa78d",
+      "size": 5177,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-execute-plan/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-execute-plan/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:7b5176f0f4138d0a6286aa5e4a5b08d9e38c0d3e7d7b121166fb3d249ff163f4",
+      "size": 5739,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-finish/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-finish/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:03734935aa964b0068ba27887065f303dfd78c3450564ef96fd9bb64236ee524",
+      "size": 5411,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-product-scope/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-product-scope/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:e5b6577dae487bdc6bde7ef8e8c9f294514017617e808aef9e86095e91a9f81e",
+      "size": 4168,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-refactor/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-refactor/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:d217a5d857b5fcd72c908fcf114a2dfca9f4dd6ff2eb34d00504a94bb9d3b248",
+      "size": 4689,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-requirements/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-requirements/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:81ebf5328f36b8630a4d36d4eb7ebf63b125d55baa36a1c9c9c9ec719e291a90",
+      "size": 4852,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-review/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-review/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:8cd6edb1861cc988fe865e8d1813cf31bab9c84443a5a3c4b4ea9ac8d2709f9b",
+      "size": 4481,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-secret-guard/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-secret-guard/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:46477b8e910cd2d81d56c62024a202c540d659309695ded45eba77faa57a86be",
+      "size": 4968,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-security/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-security/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:1f6f39851837c4f32038302c4d8dedca04a887a0336e2a46b5fb1ae6afd10c62",
+      "size": 5135,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-shell-safety/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-shell-safety/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:0ee64c0bfacf7e134cb1547e0060a559f779c0a9365a8591ff31d585616c3c6c",
+      "size": 4401,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-skill-creator/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-skill-creator/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:4952a41250098214d69d4202f8faa76411d84993941f51d0758bddfbd6390639",
+      "size": 4715,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-tdd/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-tdd/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:d7eb27a22a2c6a7a2ed27f5ca04235c06bbcb6f2b602e1428e5dc5602377c846",
+      "size": 4825,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-testing/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-testing/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:8f58fc589ab6c73021eb039e4e2af59ee7a9edc0391ab9725701a95549fe6986",
+      "size": 4901,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/aiaudit-verify/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/aiaudit-verify/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:ea13c2abf6326bbfb8e9d4fe27618cc2d5d77dc70d019e445b0416198c6771d6",
+      "size": 5654,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-analytics-experiments/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-analytics-experiments/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:2b4aeda249f473c56f6cad0f6ff060e31eefdc7360edf0c38dfd10b578093ca7",
+      "size": 3523,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-art-direction/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-art-direction/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:68262bbfd99b05935bc8e5fc885c667beaf915af313efb01aa2e4fecaefb3c4d",
+      "size": 3794,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-balance-design/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-balance-design/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:0a9328914405aee70fb83cb0992efbe24028e628ab7c1139fb102195efe61c83",
+      "size": 3985,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-controls-feedback/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-controls-feedback/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:928d66af68684578ecfc11e653299c2ffaf5db60c6a068c4341c69de2ade87cc",
+      "size": 3986,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-design-model/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-design-model/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:97c8212489d838b9f534a2b4f20d9aaeaa44241b76be32b229aa59123bd1a8ac",
+      "size": 3685,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-economy-design/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-economy-design/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:7311c9820062d26fbd618ac653f938c3fb7dd29e705370b4b11035dbbf1dc6d1",
+      "size": 3584,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-level-design/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-level-design/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:ed570468d6269fe3d2c7ae1fc4df16a3c9a510f6e9f1c8e137521bc3918590a4",
+      "size": 3696,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-live-operations/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-live-operations/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:ce368bd0af4ae3b215e096b21268adbe39edd237f92e375b9838f37b4a197642",
+      "size": 3583,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-monetization-design/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-monetization-design/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:6a7235c966fc390020e2f9bb736387993b2705c174632988fb061bd8c05a20fa",
+      "size": 3874,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-player-community-management/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-player-community-management/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:9f593e99fc6c7d671afc5fad291e11e55cfdbaeb3028b1b83249619b23b2b3dd",
+      "size": 3491,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-progression-rewards/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-progression-rewards/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:ba3076fbd9bbfc48349cdcd07833692240572aa53b57cf2d187753027133d584",
+      "size": 3488,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-scene-continuity/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-scene-continuity/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:25def76fdc11b3fed1f9c6bc1d17bdf53d54e24dfdc6b6f06903159ef42fc7a8",
+      "size": 3757,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/game-ui-design/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/game-ui-design/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:f7f6493abf221ae882e64e9637ba208780be8d410fdf0f06f9d6223b5bd4acae",
+      "size": 4565,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/gameplay-test-acceptance/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/gameplay-test-acceptance/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:d71890c590bed6f1a7cce8a7ae1bac8f614c9370a7ad45363527863bc886bb48",
+      "size": 3940,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/THIRD_PARTY_NOTICES.md",
+      "source": "packages/aiaudit/Templates/skills/THIRD_PARTY_NOTICES.md",
+      "mode": "100644",
+      "sha256": "sha256:3720dee1abaf77af8d91d0ad59a928597f3fe85ad3e1b89613165c0145ec43e2",
+      "size": 2257,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/skills/universal-ui-design/SKILL.md",
+      "source": "packages/aiaudit/Templates/skills/universal-ui-design/SKILL.md",
+      "mode": "100644",
+      "sha256": "sha256:24b91e5c399f682ea1088ee1d5f530d9f8248077a4102dbba355e4fa738e4d93",
+      "size": 7074,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/AgentV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/AgentV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:335be8bb5efea53ba8bef9dc402d950ef3840940c1f86b4fed7db6de0ccf1e1d",
+      "size": 9093,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/ApiV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/ApiV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:55eb4f3d66b8b978c78322e2cc9729375103fb2b609cc66dfa9024dfbb1e2241",
+      "size": 8004,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/ArchitectureV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/ArchitectureV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:4a701242f9069d12eb36b10f93aab488fb593900a3ca87daaadd2abf23784fb7",
+      "size": 7758,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/DecisionV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/DecisionV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:78e5aec18edc937771996ce04fa3bb2b86f2f06dd943332155068047eac5e568",
+      "size": 14526,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/DesignV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/DesignV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:57d389861544655bc0cd0271467a90da6bfbf94393eea0b5df1d630e04f2c5d9",
+      "size": 10477,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/GuideV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/GuideV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:6376f6b2a835389de175955c157c6ab121381a31ce1dd2a7f4e7e97c4c416d7b",
+      "size": 9239,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/LessonsV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/LessonsV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:31e19538daf0d9acbc442270d401d4ab6205a7d46786d922510276cd73550fa1",
+      "size": 6673,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/LogV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/LogV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:5611d5e8ba66ce9481eced0c69cc6ac4d12fe46bf5d11bd6e0cd1ed8e5fc82aa",
+      "size": 7315,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/PlanV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/PlanV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:1fb6c39b3c8943f4b0a5350b21eb4154edee072a90c09a26317582056aa182c6",
+      "size": 12114,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/PolicyV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/PolicyV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:05417997ec7827534e93363b32db0413f2dc19e821110862af04bdb2db761bb3",
+      "size": 11590,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/ProgressV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/ProgressV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:0b93c75fecc13b65af10d25c12ccf82abb4eafa41faf6b84ce7c7188e4513d54",
+      "size": 7073,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/ProjectPromptV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/ProjectPromptV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:527cee7dc34b20c151626303447d06da7fbf64c7c8edff924185077fd4e57de4",
+      "size": 11115,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/PromptV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/PromptV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:22689e5b0a4e3179e5910744c494483b7fd3e6c737de70f05ee1d3a646c34640",
+      "size": 8338,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/ReportV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/ReportV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:6c888e97beab52a32a269b842d4cbddbc838b60b45f798b23b0f44aa87831b14",
+      "size": 11461,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/SkillV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/SkillV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:46a9c44fbeb0f30a58b9486cd68046202368d46b07b9054d81f07371bbfb86c5",
+      "size": 2713,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/SpecV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/SpecV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:b9f5efcf53462801e9c9a1a214fb06d540d974c20a7e762ccba081f55508e7ec",
+      "size": 10978,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/SystemTemplatesCommon.json",
+      "source": "packages/aiaudit/Templates/System/SystemTemplatesCommon.json",
+      "mode": "100644",
+      "sha256": "sha256:0fdbdf786d861cef7ac8cc5c9ec231ff1e6aca55a049ae6923894006d7746af6",
+      "size": 1822,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/TaskListV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/TaskListV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:d4580779d9717f8e56eadb5dfd38eb170d89af4c6dd16047973366280b3f9744",
+      "size": 6736,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/UniversalV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/UniversalV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:609f655f1252b36170dc7ac8461395776e793363704ee40eb66a1963db4ef39c",
+      "size": 9577,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Templates/System/WorkflowV1.tpl.json",
+      "source": "packages/aiaudit/Templates/System/WorkflowV1.tpl.json",
+      "mode": "100644",
+      "sha256": "sha256:ff8008be50349de73b65b8f383bfc5f01ba0e7c3e8eeddd2261f4ecdab4ff40f",
+      "size": 11774,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Vendor/marked/MARKED-LICENSE.md",
+      "source": "packages/aiaudit/Vendor/marked/MARKED-LICENSE.md",
+      "mode": "100644",
+      "sha256": "sha256:8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c",
+      "size": 2942,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Vendor/marked/marked.esm.js",
+      "source": "packages/aiaudit/Vendor/marked/marked.esm.js",
+      "mode": "100644",
+      "sha256": "sha256:eb33ec3c8a8d1ba68bca489520bfb8d7f46eb3306129b9c68659ee11885520ca",
+      "size": 41998,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Vendor/marked/package.json",
+      "source": "packages/aiaudit/Vendor/marked/package.json",
+      "mode": "100644",
+      "sha256": "sha256:609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "size": 42,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Vendor/README.md",
+      "source": "packages/aiaudit/Vendor/README.md",
+      "mode": "100644",
+      "sha256": "sha256:d9e75448d9d1a6b252010273c250bc9ab065cf116c11aff5c3303a5ce26074e4",
+      "size": 658,
+      "projection": "raw-blob"
+    }
+  ]
+}

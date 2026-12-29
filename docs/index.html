@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fafbf8">
+<meta name="description" content="OpenFSN AIAudit 是开源的 AI 软件工程工具，提供 38 个 Skills、19 种文档模板、项目记忆和可复核的 Git 提交检查。">
+<title>AIAudit · 让 AI 少跑偏，让你少操心 | OpenFSN</title>
+<style>
+:root{--ink:#121512;--muted:#50564f;--line:#d9ded6;--paper:#fafbf8;--lime:#b2f74b;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,pre{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.65 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+a,button{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;border:0;padding:0;background:none}
+:focus-visible{outline:3px solid #408322;outline-offset:4px}
+svg{display:block}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(1200px,87%);margin:auto}
+.row,.btn,.brand,nav,.tag,.points li,.cmd,.title,.caption{display:flex;align-items:center}
+.row,.cmd,.title{justify-content:space-between}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+header .row{height:82px}
+.brand{gap:10px;font:bold 27px Arial;letter-spacing:-1.3px}
+.logo{width:36px;height:40px}
+nav{gap:30px;font-size:15px;font-weight:600}
+nav a:hover,footer a:hover{text-decoration:underline;text-decoration-color:#82c02e;text-decoration-thickness:3px;text-underline-offset:6px}
+.btn{justify-content:center;gap:10px;padding:0 24px;min-height:54px;border-radius:9px;border:1.5px solid var(--ink);font-weight:bold;background:white;transition:transform .16s,box-shadow .16s}
+.git{font:600 15px Arial;min-height:42px;padding:0 16px;gap:8px}
+.git .ico:last-child{width:16px}
+.primary{background:var(--lime);box-shadow:3px 3px var(--ink)}
+@media(hover:hover){.btn:hover{transform:translate(-1px,-2px);box-shadow:3px 4px var(--ink)}}
+.btn:active{box-shadow:none;transform:translateY(1px)}
+main{overflow:clip}
+.hero{display:grid;grid-template-columns:48% 52%;align-items:center;min-height:clamp(565px,44vw,652px);padding:42px 0 50px}
+.intro{z-index:1}
+.tag,.caption{font:bold 14px/1.4 var(--mono);gap:10px;letter-spacing:.04em}
+.tag:before,.caption:before{content:"";width:25px;height:15px;transform:skew(-23deg);margin-left:3px;background:repeating-linear-gradient(90deg,#91df26 0 6px,transparent 6px 9px)}
+h1{font-size:clamp(54px,5.2vw,74px);letter-spacing:-.02em;line-height:1.23;margin:24px 0;font-weight:700;-webkit-text-stroke:.012em}
+mark{background:none;color:inherit;position:relative;white-space:nowrap;isolation:isolate}
+mark:after{content:"";position:absolute;left:-1%;right:-2%;bottom:.04em;height:.25em;transform:rotate(-2deg);background:var(--lime);z-index:-1;clip-path:polygon(0 9%,100% 0,97% 100%,2% 94%)}
+.lead{font-size:clamp(17px,1.37vw,20px);line-height:1.85;color:var(--muted);max-width:26em;text-wrap:pretty}
+.actions{display:flex;gap:16px;margin-top:34px}
+.actions .primary{gap:22px}
+.art{position:relative;margin:-3% -6% -3% -4%;isolation:isolate}
+.art:before{content:"";position:absolute;inset:-7%;z-index:-1;background-image:linear-gradient(#6878501c 1px,transparent 1px),linear-gradient(90deg,#6878501c 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse,#000 30%,transparent 71%)}
+.art svg{width:100%;height:auto;overflow:visible}
+.points{margin:0 auto;padding:30px 0;display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #cdd3c9;list-style:none}
+.points li{justify-content:center;gap:14px;font-weight:bold;font-size:clamp(15px,1.25vw,18px)}
+.points li+li{border-left:1px solid var(--line)}
+
+.block{padding:76px 0}
+h2{font-size:clamp(34px,3.3vw,50px);letter-spacing:-.035em;line-height:1.3;margin:14px 0 38px}
+.examples,.guide{display:grid;grid-template-columns:42% 53%;justify-content:space-between;gap:28px 0}
+.step p,.note{color:var(--muted);font-size:15px}
+.terminal{color:white;background:#191c1a;border-radius:14px;padding:0 32px 24px;box-shadow:0 5px 0 #d1d8ca;align-self:start}
+.title{height:60px;color:#bec6be;border-bottom:1px solid #383f37;font:14px var(--mono)}
+.title:before{content:"";flex:none;margin-right:32px;width:9px;height:9px;background:var(--lime);border-radius:100%;box-shadow:16px 0 #687068,32px 0 #687068}
+code,pre{font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.terminal code{display:block;color:var(--lime);margin:24px 0 16px}
+.terminal pre{color:#d9dfd6;min-height:4em}
+.terminal p{padding-top:16px;border-top:1px dashed #535a51;font-size:15px}
+#start{background:#eff3eb;border-block:1px solid var(--line)}
+.guide{grid-template-columns:37% 57%}
+.guide h2{margin-bottom:18px}
+.guide .note{max-width:26em;line-height:1.9}
+.step+.step{margin-top:30px}
+h3{font-size:21px;margin-bottom:6px}
+.cmd code{white-space:pre-wrap;word-break:keep-all}.cmd{margin-top:12px;background:white;border:1px solid #cdd5ca;border-radius:9px;padding:6px 6px 6px 16px;gap:8px;font-size:15px}
+.copy{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:6px;font-size:14px}
+.copy:hover{background:#edf3e8}
+.step a,details a{text-decoration:underline}
+details{margin-top:24px}
+summary{cursor:pointer;font-weight:bold}
+details p{padding:10px 0}
+footer{border-top:1px solid var(--line);padding:34px 0;font-size:14px}
+footer .brand{font-size:21px}
+footer .logo{width:28px}
+footer .row{gap:18px;flex-wrap:wrap}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:10px 18px;border-radius:8px;font-size:14px;width:max-content;max-width:88vw}
+#toast:empty{display:none}
+@media(max-width:990px){
+ .wrap{width:91%}nav{gap:24px}.lead{font-size:16px}.btn{padding:0 16px}.points li{gap:8px}
+ .hero{min-height:510px}.art{margin-right:-5%}.examples{grid-template-columns:45% 52%}
+}
+@media(max-width:800px){
+ nav{display:none}.wrap{width:min(89%,580px)}header .row{height:66px}.brand{font-size:23px;gap:7px}.logo{width:31px}
+ .git{font-size:14px;padding:0 12px;min-height:38px}
+ .hero,.examples,.guide{grid-template-columns:100%}.hero{padding:40px 0 12px}
+ .tag,.caption{font-size:13px}.tag:before,.caption:before{height:13px;width:24px}
+ h1{font-size:clamp(42px,11.7vw,64px);margin:18px 0 16px}
+ .lead{font-size:16px;line-height:1.7;text-wrap:balance;max-width:30em}
+ .actions{margin:22px 0 0;gap:12px}.actions .btn{font-size:15px;min-height:48px;gap:10px;flex:1;padding:0 6px}
+ .art{margin:16px -4% 0}.art text{font-size:19px}.points{grid-template-columns:46% 54%;row-gap:22px;padding:24px 0}
+ .points li{font-size:14px;justify-content:start}.points li:nth-child(odd){border:0}.points li:nth-child(even){padding-left:12px}
+ .block{padding:56px 0}h2{font-size:clamp(28px,7.5vw,38px);margin:14px 0 24px}
+ .note,.step p{font-size:14px}.terminal{padding:0 18px 20px;font-size:14px}.title{height:50px}
+ .cmd{font-size:14px;padding-left:12px}
+ footer .brand{width:100%}footer{font-size:13px}
+}
+@media(max-width:420px){.title:before{display:none}.title{font-size:13px}}
+@media(max-width:388px){.points li{font-size:12px;gap:4px}.actions .btn{font-size:14px}.cmd{font-size:13px}.points li:nth-child(even){padding-left:8px}}
+
+.lead br{display:none}
+@media(min-width:1190px){.lead br{display:block}}
+.hero .cmd{max-width:422px;border-color:var(--line);margin-top:26px}
+.hero .cmd:before{content:"$";color:#42710c;font:700 18px var(--mono)}
+.hero code{margin-right:auto}
+.hero .actions{margin-top:20px}
+.points li{gap:10px}
+.points b{font:bold clamp(26px,2.7vw,40px)/1 Arial;letter-spacing:-.04em}
+.block+.block{border-top:1px solid var(--line)}
+.block p{line-height:1.85;text-wrap:pretty}
+h2{margin-bottom:24px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:start}
+.scene{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);font-weight:bold}
+.scene i{display:grid;place-items:center;font:700 14px var(--mono);background:#e9ede6;border-radius:6px;width:34px;height:32px}
+.scene[aria-pressed=true] i{background:var(--lime)}
+.scene[aria-pressed=true]:after{content:"→";margin-left:auto}
+.scene:hover{background:#f1f4ee}
+.terminal{padding-bottom:28px}
+.terminal pre{min-height:8.4em;line-height:1.7}
+.terminal p{min-height:5em}
+#toggle{color:var(--lime);min-height:44px}
+#meter{height:3px;background:var(--lime);transform-origin:left}
+#tools{background:#191c19;color:#fff}
+#tools .note{color:#c7cec4}
+#tools details{border-top:1px solid #414b43;padding:14px 0;margin:0}
+#tools summary{display:flex;align-items:center;gap:14px;font-size:18px}
+#tools summary:after{content:"+";margin-left:auto;color:var(--lime)}
+#tools [open] summary:after{content:"−"}
+#tools summary b{color:var(--lime);font:700 20px var(--mono)}
+#tools ul{margin:14px 0 0;list-style:none;padding:0;color:#d5dbd2}
+#tools li{padding:5px 0;font-size:14px}
+#tools li b{color:white;display:inline-block;min-width:7em;margin-right:12px}
+#tools li code{color:var(--lime);font-size:13px}
+#tools h3{margin:24px 0 16px}
+#tools .pair{gap:6vw}
+.tree{padding:24px;border:1px solid #ccd6c9;background:white;border-radius:12px}
+.tree b{display:block;border-left:2px solid #a4d75e;padding:9px 0 9px 18px;font-weight:500}
+.tree strong{display:block;margin:18px 0;background:var(--lime);padding:10px 18px;border-radius:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.stats div{border-top:1px solid #ccd3c7;padding-top:15px}
+.stats b{font-size:clamp(26px,2.5vw,40px);letter-spacing:-.035em;display:block}
+#proof{background:#edf3e7}
+blockquote{margin:22px 0 12px;font-size:19px;line-height:1.9}
+#self pre,details pre{background:#ecf0e9;padding:16px;border-radius:8px;font-size:14px}
+#self .btn{margin-top:18px}
+a.under{text-decoration:underline;text-underline-offset:4px}
+#proof .note{margin-top:12px}
+#release{display:inline-flex;margin:24px 0 12px}
+summary{padding:6px 0}
+@media(max-width:800px){
+ .pair{grid-template-columns:100%;gap:24px}.block{padding:48px 0}
+ .points b{font-size:28px}.points li{font-size:13px;gap:7px}
+ .hero .cmd{margin-top:16px}.hero .actions{margin-top:14px}
+ .art{margin-top:8px}.terminal{padding:0 18px 22px}
+ #steps{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:10px}
+ .scene{padding:8px 0;font-size:clamp(12px,3.3vw,15px);gap:6px}
+ .scene i{flex:none;width:25px;height:28px;font-size:12px}
+ .scene[aria-pressed=true]:after{display:none}
+ .scene[aria-pressed=true]{border-bottom-color:#609a16}
+ .terminal pre{min-height:7.5em}.tree{padding:18px}
+ .stats{gap:14px;font-size:14px}.stats b{font-size:26px}
+ blockquote{font-size:17px}
+}
+@media(max-width:300px){header .git{padding:0 6px;gap:5px}}
+@media(max-width:365px){.points b{font-size:24px}.points li{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <symbol id="brand" viewBox="0 0 40 44">
+  <path d="M20 2 38 9v12q0 12-18 21Q2 33 2 21V9Z" fill="#b2f74b" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="m11 20 6 6 12-13" stroke="currentColor" stroke-width="4.5" fill="none"/>
+ </symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke-width="1.2"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v9q0 2 2 2"/></symbol>
+</defs>
+</svg>
+<header id="top"><div class="wrap row">
+ <a class="brand" href="#top"><svg class="logo" aria-hidden="true"><use href="#brand"/></svg>AIAudit</a>
+ <nav aria-label="主导航"><a href="#walk">实战演示</a><a href="#tools">技能与模板</a><a href="#proof">实践数据</a><a href="#start">快速上手</a></nav>
+ <a class="btn git" href="https://github.com/openfsn/OpenFSN-AIAudit" target="_blank" rel="noopener">
+ <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="fill:currentColor;stroke:none"><path d="M12 .9a11.3 11.3 0 0 0-3.6 22c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.8-1.5-2.6-.3-5.2-1.3-5.2-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.2a11.9 11.9 0 0 1 5.7 0C17 4.9 18 5.2 18 5.2c.6 1.6.2 2.8.1 3.1.7.8 1.1 1.9 1.1 3.1 0 4.3-2.6 5.3-5.1 5.6.4.4.8 1.1.8 2.1v3.2c0 .4.2.7.8.6A11.3 11.3 0 0 0 12 .9"/></svg>
+ GitHub<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</div></header>
+<main>
+<section class="hero wrap">
+ <div class="intro">
+  <div class="tag">OpenFSN &nbsp;/&nbsp; 开源 AI 软件工程工具</div>
+  <h1>让 AI 少跑偏，<br>让你<mark>少操心</mark>。</h1>
+  <p class="lead">一条命令，配齐 Skills、项目记忆和 Git 门禁。<br>少写提示词，少返工，换个 AI 也能接着干。</p>
+  <div class="cmd" title="安装后，在新项目根目录执行" aria-label="安装后在新项目根目录执行"><code>aiaudit init --git</code></div>
+  <div class="actions">
+   <a class="btn primary" href="#start">快速安装<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+   <a class="btn" href="#walk" id="show"><svg class="ico" aria-hidden="true"><use href="#play"/></svg>看实战演示</a>
+  </div>
+ </div>
+ <figure class="art" aria-label="AIAudit 的三层检查示意图">
+ <svg viewBox="0 0 620 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#111" opacity=".4"/></pattern>
+  <pattern id="fins" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 0v6" stroke="#777e74" stroke-width="1.5"/></pattern>
+  <linearGradient id="lime" x2=".8" y2="1"><stop stop-color="#d7ff85"/><stop offset="1" stop-color="#a1f634"/></linearGradient>
+  <linearGradient id="dark"><stop stop-color="#262b26"/><stop offset=".5" stop-color="#3c403c"/><stop offset=".51" stop-color="#121512"/></linearGradient>
+  <path id="plate" d="M122 134 289 43Q310 32 331 43L498 134Q519 146 498 158L331 249Q310 260 289 249L122 158Q101 146 122 134Z"/>
+  <path id="edge" d="M111.5 146v23q0 6 10.5 12l167 91q21 11 42 0l167-91q10.5-6 10.5-12v-23Z"/>
+  <g id="bolts" fill="#131613" stroke="none"><ellipse cx="144" cy="146" rx="5" ry="2.8"/><ellipse cx="476" cy="146" rx="5" ry="2.8"/><ellipse cx="310" cy="56" rx="5" ry="2.8"/><ellipse cx="310" cy="236" rx="5" ry="2.8"/></g>
+  <g id="plus" stroke="#141813" stroke-width="1.6"><path d="M-6 0H6M0-6V6"/></g>
+  <g id="leds" fill="#b2f74b" stroke="none"><circle r="3"/><circle cx="11" r="3"/><circle cx="22" r="3"/></g>
+  <g id="stack" stroke="#111511" stroke-width="2" stroke-linejoin="round">
+   <use href="#plate" y="238" fill="url(#dots)" stroke="none"/>
+   <g transform="translate(0 196)">
+    <use href="#edge" fill="url(#dark)"/>
+    <use href="#plate" fill="#373d36"/>
+    <use href="#plate" fill="#232722" transform="translate(310 146) scale(.94) translate(-310 -146)" stroke="#80867d" stroke-width="1"/>
+    <use href="#bolts" style="opacity:.7"/>
+    <g transform="translate(141 181) skewY(28.6)"><use href="#leds"/><path d="M47-6h76V6H47Z" fill="url(#fins)"/></g>
+    <g transform="translate(361 245) skewY(-28.6)"><path d="M0-6h80V6H0Z" fill="url(#fins)"/><path d="M93 0h28" stroke="#b2f74b" stroke-width="4"/></g>
+    <g stroke="#b2f74b" stroke-width="1.3" fill="none"><path d="m190 158 110 59q10 5 20 0l110-59m-220 0 100 54 100-54"/><circle cx="310" cy="224" r="3"/></g>
+   </g>
+   <g transform="translate(0 98)">
+    <use href="#edge" fill="#d6dbd3"/>
+    <path d="M310 264v13q10 0 21-5l167-91q10-5 10-12v-12Z" fill="url(#dots)" stroke="none"/>
+    <use href="#plate" fill="#fff"/>
+    <use href="#bolts"/>
+    <use href="#plate" fill="url(#dots)" transform="translate(310 146) scale(.79) translate(-310 -146)" stroke-width="1"/>
+    <path d="M129 173 289 260q21 11 42 0l166-91" stroke-width="1" fill="none"/>
+    <g transform="translate(149 185) skewY(28.6)"><rect width="52" y="-4" height="8" rx="2"/><use href="#leds" x="7"/></g>
+    <path d="m406 221 57-31" stroke-width="6" stroke-dasharray="3 3"/>
+    <g transform="matrix(1 .54 -1 .54 310 145)" fill="#fff"><rect x="-70" y="-80" width="140" height="160" rx="6"/><path d="M-48 27h68m-68 13h94m-94 13h53" stroke-width="6"/></g>
+   </g>
+   <path d="M144 176V340M476 176V340M310 275V431" stroke-dasharray="4 5" fill="none" stroke-width="1.2"/>
+   <use href="#edge" fill="#89ce2d"/>
+   <path d="M310 249v28q10 0 21-5l167-91q10-5 10-12v-23Z" fill="url(#dots)" stroke="none"/>
+   <use href="#plate" fill="url(#lime)"/>
+   <use href="#plate" fill="none" transform="translate(310 146) scale(.94) translate(-310 -146)" stroke="white" stroke-width="1.4"/>
+   <use href="#bolts"/>
+   <g transform="translate(149 184) skewY(28.6)" fill="#161916"><rect y="-4" width="43" height="8" rx="4"/><use href="#leds" x="10"/><path d="M62 0h46" stroke-width="8" stroke-dasharray="2 3"/></g>
+   <g transform="translate(389 230) skewY(-28.6)"><text font-family="Consolas,monospace" font-size="13" font-weight="bold" letter-spacing="1" stroke="none">AIAUDIT</text><path d="M65 0h20" stroke-width="9" stroke-dasharray="3 3"/></g>
+   <path d="m310 80 109 39v11q-4 56-109 82-105-26-109-82v-11Z" fill="#252d20"/>
+   <path d="m310 71 109 42q-4 57-109 88-105-31-109-88Z" fill="#151915"/>
+   <path d="m310 79 96 38q-10 46-96 75-86-29-96-75Z" stroke="#616b5c" stroke-width="1" fill="none"/>
+   <path d="m256 132 19-11 26 16 51-30 19 11-70 43Z" stroke="none" fill="#b8fc53"/>
+  </g>
+ </defs>
+ <g stroke="#aab5a0" fill="none" stroke-width="1.2">
+  <path d="m13 279 281-153q16-9 32 0l281 153M13 330l280 153q17 9 34 0l280-153M201 51l-126 69v231m344-300 126 69v231" stroke-dasharray="4 6"/>
+  <path d="m3 213 95 52v55l104 56m-168 7 69-38 85 46m426-188-88 48v49l-80 44m156 39-72-39-86 47"/>
+  <circle cx="98" cy="265" r="3" fill="#151915"/><circle cx="526" cy="251" r="3" fill="#151915"/>
+ </g>
+ <use href="#plus" x="75" y="120"/><use href="#plus" x="545" y="120"/><use href="#plus" x="75" y="351"/><use href="#plus" x="545" y="351"/>
+ <use href="#stack"/>
+ <g fill="none" stroke="#151915" stroke-width="1.5">
+  <path d="M193 108 135 50H46M461 259l81-81h58M175 383l-63 63H22"/>
+  <g fill="#151915"><circle cx="193" cy="108" r="4"/><circle cx="461" cy="259" r="4"/><circle cx="175" cy="383" r="4"/></g>
+ </g>
+ <g fill="#151915" font-size="17" font-weight="bold"><text x="48" y="38">规则审计</text><text x="529" y="166">文档门禁</text><text x="24" y="434">证据追踪</text></g>
+ </svg>
+ </figure>
+</section>
+<ul class="points wrap">
+ <li><b>38</b> 专业 Skills</li><li><b>19</b> 种文档模板</li>
+ <li><b>5</b> 种 AI 工具</li><li><b>2</b> 道 Git 门禁</li>
+</ul>
+
+<section id="walk" class="block wrap">
+ <div class="caption">01 / 实战演示　·　TaskFlow</div>
+ <h2>AI 说改完了。<br>漏了文档，能提交吗？</h2>
+ <div class="examples">
+  <div>
+   <p class="note">给任务加个优先级。团队约定，改了任务接口就得同步文档。看看这条规则怎么拦下一次遗漏。</p>
+   <div id="steps" role="group" aria-label="选择演示步骤"></div>
+  </div>
+  <div>
+   <div class="terminal">
+    <div class="title"><span id="phase"></span><button id="toggle">播放流程 ▶</button></div>
+    <div id="meter"></div>
+    <code id="command"></code><pre id="output"></pre><p id="explain"></p>
+   </div>
+   <details><summary>查看这条规则和实测范围</summary>
+    <p class="note">在项目的 <code>.openfsn/aiaudit/AiAudit.config.js</code> 中配置，首次接入先单独提交治理配置，再写业务代码。</p>
+    <pre>cochangeRules: [{
+  id: 'task-api',
+  whenAnyChanged: [/^src\/api\/tasks\.js$/],
+  requireAnyChanged: [/^docs\/api\/0001-tasks\.md$/],
+  level: 'failure',
+  message: '任务接口已改，请同步接口文档。'
+}]</pre>
+    <p class="note">Windows 单文件 0.2.13，隔离样例实测结果节选。流程回放不执行本机命令。规则检查配套变更，文档内容仍需评审。保留的 3 条警告涉及提示词大小和两份文档的目录命名。</p>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section id="tools" class="block">
+ <div class="wrap">
+  <div class="caption">02 / 内置工具箱</div>
+  <h2>少写一长串提示词。</h2>
+  <div class="pair">
+   <div>
+    <p class="note">“先读架构，别改无关模块，记得同步接口文档、跑测试、更新进度……”</p>
+    <h3>“给任务加个优先级，按项目规范验收。”</h3>
+    <p class="note">全局提示词约定工作方式，项目提示词写清目标、边界和验证命令。AI 可以按任务选用相应技能。</p>
+    <h3>38 个 Skills</h3>
+    <div id="skills"></div>
+   </div>
+   <div>
+    <p class="note">计划写范围、风险与功能清单。接口写参数、错误和兼容性。模板规定必要章节，文档门禁检查结构和状态。</p>
+    <h3>19 种文档模板</h3>
+    <div id="templates"></div>
+    <details><summary>预览 · 任务接口文档</summary>
+    <ul><li><b>ApiV1</b>任务优先级</li><li><b>请求参数</b>id 必填，priority 可选</li><li><b>返回值</b>整数 id 和字符串 priority</li><li><b>兼容性</b>旧任务缺省为 normal</li><li><b>示例</b>显式 high 保持不变</li></ul></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="wrap block pair" id="memory">
+ <div>
+  <div class="caption">03 / 项目记忆</div>
+  <h2>换个 AI，<br>项目不用从头再讲。</h2>
+  <p>把需求、架构和决策写进仓库。每次交付更新进度、任务、日志和经验，下一位接手者就知道改到哪里、还缺什么。</p>
+  <details><summary>还可以检查哪些变更？</summary><p class="note">按团队规则检查目录边界、文件体量、受保护目录、代码与计划关联、模板结构、验收记录和提交信息。具体项目规则需要配置，可分别指定告警或阻断。</p></details>
+  <details><summary>哪些 AI 工具能接入？</summary><p class="note">Codex、Claude Code、Cursor、Antigravity 和 OpenFSN-AI。初始化按已有编辑器目录补齐提示词和技能，保留同名个人稿。Cursor 的全局参考稿需手动启用。跨工具接续依赖项目资料及时更新，以及新工具实际读取这些资料。</p></details>
+ </div>
+ <div class="tree">
+  <h3>TaskFlow　/　交接示例</h3>
+  <strong>任务优先级 · 本次进展</strong>
+  <b>计划　给任务接口增加 priority</b>
+  <b>进度　已核对普通与高优先级两个输入</b>
+  <b>日志　补齐接口文档，提交检查通过</b>
+  <b>待办　核对列表页展示与排序</b>
+  <b>经验　旧任务没有该字段，默认用 normal</b>
+ </div>
+</section>
+
+<section id="proof" class="block">
+ <div class="wrap pair">
+  <div>
+   <div class="caption">04 / 开发者手记</div>
+   <h2>我用了 6 个月，<br>消耗了 2,000 亿 Token。</h2>
+   <blockquote>“十几个项目做下来，AIAudit 帮我拦下了很多问题。现在我很少再费劲写一大段提示词，告诉 AI 想做什么，开发轻松多了。”</blockquote>
+   <p class="note">— AIAudit 开发者自述 · 用量为个人 AI 开发消耗</p>
+  </div>
+  <div>
+   <h3>如果项目规模翻倍呢？</h3>
+   <p class="note">双倍规模估算 · 按现有文件量、行数和同一时段的检查次数分别乘 2，假设未通过比例不变。</p>
+   <div class="stats">
+    <div><b>120 次</b>预计提交前检查未通过</div><div><b>34,546</b>个源码文件（估算）</div>
+    <div><b>约 659 万</b>行源码（估算）</div><div><b>443</b>份受管文档（实测）</div>
+   </div>
+   <p class="note">2026 年 12 月 16 日实测基数 · 17,273 个源码文件，约 329 万行。近 30 天提交前检查未通过 60 次。</p>
+   <details><summary>这些数字怎么来的？</summary>
+    <p class="note">24 个本地 Git 仓库中，18 个通过 <code>aiaudit doc list --json</code> 列出受管文档。23 个有源码，按 Git 索引统计 3,294,813 个物理行，含测试、空行与注释，排除已识别的依赖、生成物和构建输出。不同路径分别计数。</p>
+    <p class="note">11 月 17 日至 12 月 16 日 10:35（北京时间），12 个项目有本机活动记录。根据诊断统计和日志，按项目和调用编号核对 pre-commit 开始与结束，44 次规则失败、16 次治理阻断。重试另计，不等于独立缺陷数。</p>
+   </details>
+   <details><summary>TS、JS、Node.js、C++ 都能用吗？</summary>
+    <p class="note">可以在这些 Git 项目中检查文件变更、文档和工程规则。本次统计包含 8,206 个 TypeScript、7,620 个 JavaScript 和 585 个 C++ 实现文件。Node.js 是运行环境。类型检查、编译、运行测试仍由各项目工具完成。</p>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section id="start" class="block">
+ <div class="wrap guide">
+  <div>
+   <div class="caption">05 / 快速上手</div>
+   <h2>一条命令安装，<br>再一条命令接入。</h2>
+   <p class="note">准备 Git，在 GitHub Releases 选择对应平台的 x64 单文件，按同版 SHA256SUMS.txt 核对下载文件。未发布版本请等待正式发行。</p>
+   <a class="btn primary" id="release" href="https://github.com/openfsn/OpenFSN-AIAudit/releases">查看 GitHub 发行包 ↗</a>
+   <details><summary>初次接入会改哪些地方？</summary><p class="note">安装写入用户级工具和模板。初始化会建立项目配置、文档入口，向已检测的编辑器目录补齐提示词和技能，并安装 pre-commit 与 commit-msg。先确认权限和已有钩子。如已有 Git 仓库且只需初始化配置，用 <code>aiaudit init --json</code>。</p></details>
+  </div>
+  <div>
+   <div class="step"><h3>01　安装命令行工具</h3>
+    <p>Windows · 在下载目录打开 PowerShell。</p>
+    <div class="cmd"><code>.\OpenFSN-AIAudit-win-x64.exe install --global</code></div>
+    <details><summary>Linux x64 安装方式</summary>
+     <div class="cmd"><code>chmod +x OpenFSN-AIAudit-linux-x64 &amp;&amp; ./OpenFSN-AIAudit-linux-x64 install --global</code></div>
+     <p>将 <code>~/.openfsn/aiaudit/bin</code> 加入 PATH，重新打开终端。</p></details>
+   </div>
+   <div class="step"><h3>02　进入新项目根目录</h3>
+    <p>重开终端，用 <code>aiaudit --version</code> 确认版本。以下命令按需建 Git 仓库，初始化项目并安装提交门禁。</p>
+    <div class="cmd"><code>aiaudit init --git</code></div>
+   </div>
+   <div class="step"><h3>03　检查接入，审计第一次改动</h3>
+    <div class="cmd"><code>aiaudit doctor --json</code></div>
+    <div class="cmd"><code>aiaudit gate status --json</code></div>
+    <p>在干净的新仓库中先单独提交治理配置，再开始业务改动。按报告处理问题。</p>
+    <details><summary>首次提交提示 protected-files-changed？</summary>
+     <p>确认暂存区没有业务文件，核对项目规则后单独暂存配置。用 <code>git diff --cached --name-only</code> 复核范围，仅在有提交权限时建立基线，随后再提交其他文件。</p>
+     <pre>git add .openfsn/aiaudit/AiAudit.config.js
+git commit -m "chore(aiaudit): 建立治理配置基线"</pre>
+    </details>
+    <div class="cmd"><code>aiaudit audit</code></div>
+    <details><summary>提交前还可以查什么？</summary>
+     <p>暂存后，单独扫描新增行中的疑似密钥。</p>
+     <div class="cmd"><code>aiaudit security staged-secrets --json</code></div>
+     <p>确认最近的审计对应本次改动，再复核证据链。业务测试仍需单独执行。</p>
+     <div class="cmd"><code>aiaudit verify --latest --json</code></div>
+    </details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="wrap block pair" id="self">
+ <div><div class="caption">06 / 交给 AI</div>
+  <h2>交付时，看看证据。</h2>
+  <p>新出厂提示词要求 AI 在答复中列明八项自检。核对具体验证结果，区分未运行、未通过和已通过。</p>
+  <p class="note">已有个人提示词保持原样。以下为格式示例。</p>
+ </div>
+ <div>
+  <pre>OpenFSN-Start
+任务接口已支持 priority。
+
+自检 · 节选
+编号   检查内容   结论     依据或缺口
+H04   路线      通过     仅调整任务字段
+H08   交付      未验证   列表页待回归
+OpenFSN-End</pre>
+  <details><summary>展开并复制交付提示词</summary>
+   <p>在已接入 AIAudit 的项目中，先读项目规则、计划与进度，确认授权边界。按任务选择 Skills，按计划实施并同步文档。运行项目规定的测试和门禁，执行 aiaudit audit --json，核对退出码和报告。列明变更、验证结果、证据及缺口，区分未测试与未通过。按出厂格式输出自检，不输出敏感信息，不擅自提交或推送。</p>
+   <button class="btn primary" data-copy>复制给 AI<svg class="ico" aria-hidden="true"><use href="#copy"/></svg></button>
+  </details>
+ </div>
+</section>
+</main>
+<footer><div class="wrap row">
+ <a class="brand" href="#top"><svg class="logo" aria-hidden="true"><use href="#brand"/></svg>OpenFSN AIAudit</a>
+ <a href="https://github.com/openfsn/OpenFSN-AIAudit/blob/main/GUIDE.md">使用指南 ↗</a>
+ <a href="https://github.com/openfsn/OpenFSN-AIAudit/issues">问题反馈 ↗</a>
+ <a href="https://github.com/openfsn/OpenFSN-AIAudit/blob/main/LICENSE">Apache-2.0 ↗</a><a href="short.html">竖屏演示 ↗</a><a href="#top">返回顶部 ↑</a>
+</div></footer>
+<div id="toast" role="status"></div>
+<script>
+const one = selector => document.querySelector(selector);
+const steps = [
+ ['初始化项目','aiaudit init --git','Git 仓库已就绪\n38 个 Skills · 项目提示词\n日志 / 进度 / 任务 / 经验\npre-commit  +  commit-msg','在隔离目录初始化。按项目规则接入开发工具。已有个人提示词不会被覆盖。'],
+ ['说出需求','任务 · TaskFlow','“给任务加个优先级，\n 旧任务默认普通，\n 按项目规范完成验收。”','需求示例。团队已为任务接口配置文档联动规则，代码和文档得一起改。'],
+ ['写计划、测接口','PlanV1 → src/api/tasks.js','输入　{ id: 1 }\n输出　priority = normal\n\n输入　priority = high\n输出　priority = high','两种输入都已验证。接口实现和计划已暂存，接口说明漏了。'],
+ ['漏文档，被拦截','aiaudit gate pre-commit','✕  [aiep-cochange.task-api]\n任务接口已改，请同步接口文档。\n\nchanged-set blocking: 1\nexit 1','测试通过，提交前检查仍然失败。报告直接指出缺失的配套变更。'],
+ ['补文档，再检查','aiaudit gate pre-commit','+ docs/api/0001-tasks.md\n\nchanged-set blocking: 0\nchanged-set warning: 3\nexit 0','通过 ApiV1 模板补齐参数、返回值和兼容性说明，暂存后复查。阻断消失，警告仍然可见。'],
+ ['复核审计凭证','aiaudit verify --latest --json','✓  审计证据链验证通过\n\n{ "ok": true, "status": "pass" }','这次审计可以复核。列表页展示与排序没有测试，交接时仍要写进待办。']
+];
+let current=0, timer;
+const toggle=one('#toggle');
+function render(index, play=false){
+ clearTimeout(timer);
+ current=index;
+ one('#phase').textContent='TASKFLOW  /  0'+(index+1);
+ one('#meter').style.transform='scaleX('+(index+1)/steps.length+')';
+ one('#command').textContent=steps[index][1];
+ one('#output').textContent=steps[index][2];
+ one('#output').style.color=index===3?'#ffb19a':'#edf1ea';
+ one('#explain').textContent=steps[index][3];
+ for(const [i,button] of [...one('#steps').children].entries()) button.setAttribute('aria-pressed',i===index);
+ timer=play&&index<steps.length-1?setTimeout(()=>render(index+1,true),4200):null;
+ toggle.textContent=timer?'暂停 Ⅱ':index===5?'重新播放 ↺':'播放流程 ▶';
+}
+steps.forEach(([name],i)=>{
+ const button=document.createElement('button');
+ button.className='scene';
+ button.innerHTML='<i>0'+(i+1)+'</i>'+name;
+ button.onclick=()=>render(i);
+ one('#steps').append(button);
+});
+toggle.onclick=()=>render(current===5?0:current,!timer);
+one('#show').onclick=()=>render(0,true);
+render(0);
+
+function catalog(id, title, items){
+ const rows=items.split('|');
+ const d=document.createElement('details');
+ d.innerHTML='<summary><b>'+String(rows.length).padStart(2,'0')+'</b>'+title+'</summary><ul>'+rows.map(item=>{
+  const [label,key]=item.split(' ');
+  const name=id==='skills'?(/^(game|universal)/.test(key)?key:'aiaudit-'+key):key+'V1';
+  return '<li><b>'+label+'</b><code>'+name+'</code></li>';
+ }).join('')+'</ul>';
+ one('#'+id).append(d);
+}
+catalog('skills','产品规划与架构','明确产品边界 product-scope|梳理需求 requirements|讨论方案 brainstorm|设计架构 architecture|文档先行 doc-first|执行计划 execute-plan');
+catalog('skills','开发、调试与设计','工程协作 engineering|代码实现 coding|定位缺陷 debug|重构 refactor|管理依赖 dependency|维护文档 docs|控制上下文 context-budget|创建技能 skill-creator|通用界面设计 universal-ui-design');
+catalog('skills','测试、安全与交付','测试驱动 tdd|组织测试 testing|代码审查 review|安全检查 security|保护密钥 secret-guard|命令安全 shell-safety|核对证据 verify|检查提交 commit|完成交付 finish');
+catalog('skills','游戏开发','玩法设计 game-design-model|美术方向 game-art-direction|游戏界面 game-ui-design|关卡设计 game-level-design|经济系统 game-economy-design|数值平衡 game-balance-design|操作反馈 game-controls-feedback|成长奖励 game-progression-rewards|场景连贯 game-scene-continuity|游戏验收 gameplay-test-acceptance|数据实验 game-analytics-experiments|商业化 game-monetization-design|持续运营 game-live-operations|社区管理 game-player-community-management');
+catalog('templates','从需求到接口','需求规范 Spec|开发计划 Plan|系统架构 Architecture|技术决策 Decision|产品设计 Design|接口定义 Api');
+catalog('templates','协作与工作方法','项目提示词 ProjectPrompt|通用提示词 Prompt|代理职责 Agent|技能定义 Skill|工程规范 Policy|工作流程 Workflow|使用指南 Guide');
+catalog('templates','记录与交接','进度 Progress|任务清单 TaskList|日志 Log|经验教训 Lessons|工程报告 Report|通用文档 Universal');
+document.querySelectorAll('.cmd code').forEach(code => {
+ const button = document.createElement('button');
+ button.className = 'copy';
+ button.setAttribute('aria-label', '复制 ' + code.textContent);
+ button.setAttribute('data-copy', '');
+ button.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#copy"/></svg>';
+ code.after(button);
+});
+let toastTimer;
+document.querySelectorAll('[data-copy]').forEach(button => button.onclick = async () => {
+ const source = button.previousElementSibling;
+ const toast = one('#toast');
+ const text = source.innerText;
+ try {
+  await navigator.clipboard.writeText(text);
+  toast.textContent = '已复制' + (source.tagName === 'CODE' ? '命令' : '给 AI 的提示词');
+ } catch {
+  const range = document.createRange();
+  range.selectNodeContents(source);
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  toast.textContent = '已选中，请手动复制';
+ }
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => toast.textContent = '', 2400);
+});
+
+</script>
+</body>
+</html>

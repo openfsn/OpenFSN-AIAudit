@@ -1,0 +1,216 @@
+{
+  "id": "ArchitectureV1",
+  "version": "1.1.2",
+  "discovery": {
+    "useWhen": "Use when documenting a system architecture covering component map, data flow and trust boundary for reviewers."
+  },
+  "headingBracketNotePolicy": "requiredWhenNote",
+  "evolution": {
+    "mode": "addOnly",
+    "breakingChange": "forbidden"
+  },
+  "metadata": {
+    "required": [
+      "id",
+      "protocol",
+      "template",
+      "status",
+      "module",
+      "version",
+      "datetime",
+      "type"
+    ]
+  },
+  "rules": {
+    "requireP": false,
+    "requireF": false,
+    "requireT": false,
+    "constraints": {
+      "pMustReferenceF": true,
+      "fMustBeReferencedByP": true,
+      "tMustReferenceP": true
+    }
+  },
+  "audit": {
+    "templateBindingRequired": true,
+    "lockVersion": true,
+    "trustLoopBinding": true
+  },
+  "sections": {
+    "documentTitle": {
+      "id": "title",
+      "title": "架构标题",
+      "guidance": "要求：用一句话概括本文档描述的架构对象。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。",
+      "bodyFormat": "markdown",
+      "maxLength": 500,
+      "regexp": "^(?=(?:\\s*[\\p{L}\\p{N}\\p{P}\\p{S}\\p{M}]){30,})(?!.*[\\p{Cc}\\p{Cf}])\\S[^\\r\\n]*\\S$"
+    },
+    "required": [
+      {
+        "id": "tableOfContents",
+        "title": "目录",
+        "guidance": "要求：列出本文档所有 ## 节标题，每节配一句话简要说明。必须使用 Markdown 表格格式。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": ""
+      },
+      {
+        "id": "parent",
+        "title": "父级文档",
+        "guidance": "要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。",
+        "bodyFormat": "markdown",
+        "maxLength": 500,
+        "regexp": "\\[[^\\]]+\\]\\([^)]+\\.md\\)"
+      },
+      {
+        "id": "versionNaming",
+        "title": "版本与命名",
+        "guidance": "要求：说明本架构文档遵循的版本规约与命名约定。包括版本号格式、命名空间、术语缩写表。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": ""
+      },
+      {
+        "id": "overview",
+        "title": "概述",
+        "guidance": "要求：概述本文档的目的、背景、目标读者、范围与边界。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "purpose",
+            "title": "目的",
+            "guidance": "要求：说明本文档为何存在，需要解决、记录或约束什么问题。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "background",
+            "title": "背景",
+            "guidance": "要求：说明文档产生的上下文、触发条件或已有事实基础。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "targetAudience",
+            "title": "目标读者",
+            "guidance": "要求：说明谁应该阅读本文档，以及读者需要从文档中获得什么信息。",
+            "bodyFormat": "markdown",
+            "maxLength": 800,
+            "regexp": ""
+          },
+          {
+            "id": "scopeBoundary",
+            "title": "范围与边界",
+            "guidance": "要求：说明本文档覆盖什么、不覆盖什么，以及需要遵守的边界。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "componentMap",
+        "title": "组件地图",
+        "guidance": "要求：列出架构内所有组件，给出每个组件的职责、输入、输出、依赖关系。可用列表或表格组织。复杂组件可用 ### subId [本地化标题] 拆子节。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "dataFlow",
+        "title": "数据流",
+        "guidance": "要求：描述数据/控制在组件之间的流动路径、触发条件、关键变换。用文字、列表或顺序步骤代替图示亦可。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "trustBoundary",
+        "title": "信任边界",
+        "guidance": "要求：声明信任边界与安全假设：谁信任谁、哪些输入需校验、哪些操作需鉴权、对抗模型与已知威胁。子节可拆出独立威胁类别（如 antiAiBypass、injectionDefense）。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "versionHistory",
+        "title": "版本记录",
+        "guidance": "要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "(?=.*\\d{4}-\\d{2}-\\d{2})(?=.*\\d+\\.\\d+)"
+      }
+    ],
+    "allowedExtra": [
+      {
+        "id": "dependencies",
+        "title": "依赖与关系",
+        "guidance": "要求：列出本架构所依赖的外部系统、库或上游组件，以及与同级系统的协作关系。每项注明依赖类型（运行时/构建期/数据/协议）。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "extensionPoints",
+        "title": "扩展点",
+        "guidance": "要求：声明哪些位置允许扩展、扩展契约、注册方式与版本兼容策略。说明扩展的允许边界与禁止行为。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "references",
+        "title": "参考文档",
+        "guidance": "要求：列出相关外部参考资料或权威来源的链接；不要在 references 中重复记录父级文档，父级关系以 parent 节为唯一真源。",
+        "bodyFormat": "markdown",
+        "maxLength": 600,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "externalReferences",
+            "title": "外部参考",
+            "guidance": "要求：列出相关外部参考资料、标准文档或资料入口的链接。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          },
+          {
+            "id": "authoritativeSources",
+            "title": "权威来源",
+            "guidance": "要求：列出可作为依据的权威来源链接；不要记录父级文档。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "appendix",
+        "title": "附录",
+        "guidance": "要求：放置不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "misc",
+        "title": "其他项",
+        "guidance": "要求：仅放置暂时无法归入以上各节的零散内容。每项必须说明无法归类的原因、后续应迁入的正式槽位，以及清理条件。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      }
+    ],
+    "strict": true
+  }
+}

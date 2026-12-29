@@ -1,0 +1,260 @@
+{
+  "id": "GuideV1",
+  "version": "1.2.2",
+  "discovery": {
+    "useWhen": "Use when writing how-to or onboarding instructions where prerequisites, ordered steps and validated examples are all required."
+  },
+  "headingBracketNotePolicy": "requiredWhenNote",
+  "evolution": {
+    "mode": "addOnly",
+    "breakingChange": "forbidden"
+  },
+  "metadata": {
+    "required": [
+      "id",
+      "protocol",
+      "template",
+      "status",
+      "module",
+      "version",
+      "datetime",
+      "type"
+    ]
+  },
+  "rules": {
+    "requireP": false,
+    "requireF": false,
+    "requireT": false,
+    "constraints": {
+      "pMustReferenceF": false,
+      "fMustBeReferencedByP": false,
+      "tMustReferenceP": false
+    }
+  },
+  "audit": {
+    "templateBindingRequired": true,
+    "lockVersion": true,
+    "trustLoopBinding": true
+  },
+  "sections": {
+    "documentTitle": {
+      "id": "title",
+      "title": "指导标题",
+      "guidance": "要求：用一句话概括本指导文档教什么、给谁看。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。",
+      "bodyFormat": "markdown",
+      "maxLength": 500,
+      "regexp": "^(?=(?:\\s*[\\p{L}\\p{N}\\p{P}\\p{S}\\p{M}]){30,})(?!.*[\\p{Cc}\\p{Cf}])\\S[^\\r\\n]*\\S$"
+    },
+    "required": [
+      {
+        "id": "tableOfContents",
+        "title": "目录",
+        "guidance": "要求：列出本文档所有 ## 节标题，每节配一句话简要说明。必须使用 Markdown 表格格式。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": ""
+      },
+      {
+        "id": "parent",
+        "title": "父级文档",
+        "guidance": "要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。",
+        "bodyFormat": "markdown",
+        "maxLength": 500,
+        "regexp": "\\[[^\\]]+\\]\\([^)]+\\.md\\)"
+      },
+      {
+        "id": "overview",
+        "title": "概述",
+        "guidance": "要求：概述本文档的目的、背景、目标读者、范围与边界。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "purpose",
+            "title": "目的",
+            "guidance": "要求：说明本文档为何存在，需要解决、记录或约束什么问题。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "background",
+            "title": "背景",
+            "guidance": "要求：说明文档产生的上下文、触发条件或已有事实基础。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "targetAudience",
+            "title": "目标读者",
+            "guidance": "要求：说明谁应该阅读本文档，以及读者需要从文档中获得什么信息。",
+            "bodyFormat": "markdown",
+            "maxLength": 800,
+            "regexp": ""
+          },
+          {
+            "id": "scopeBoundary",
+            "title": "范围与边界",
+            "guidance": "要求：说明本文档覆盖什么、不覆盖什么，以及需要遵守的边界。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "prerequisites",
+        "title": "前提条件",
+        "guidance": "要求：列出操作前必须具备的环境、工具、权限和知识。每项应可独立检查。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": ""
+      },
+      {
+        "id": "steps",
+        "title": "操作步骤",
+        "guidance": "要求：按执行顺序列出步骤。每步包含操作说明和预期结果。复杂步骤用子节拆分。 可选用 GFM 复选框 `- [ ]` 标注可执行项；流程定义不强制。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "examples",
+        "title": "示例",
+        "guidance": "要求：提供可验证示例。代码、命令或配置类指导应给出完整可运行示例；流程、协作或概念类指导应给出可执行场景示例。每个示例标注输入、操作和预期输出。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "currentStatus",
+        "title": "当前状态",
+        "guidance": "要求：说明当前所处阶段、当前目标和进度摘要，方便读者判断文档时效性。",
+        "bodyFormat": "markdown",
+        "maxLength": 800,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "stage",
+            "title": "阶段",
+            "guidance": "要求：说明文档或事项当前所处阶段。",
+            "bodyFormat": "markdown",
+            "maxLength": 600,
+            "regexp": ""
+          },
+          {
+            "id": "currentGoal",
+            "title": "当前目标",
+            "guidance": "要求：说明当前阶段正在达成的目标。",
+            "bodyFormat": "markdown",
+            "maxLength": 600,
+            "regexp": ""
+          },
+          {
+            "id": "progressSummary",
+            "title": "进度摘要",
+            "guidance": "要求：概述已完成、进行中和待处理的关键状态。",
+            "bodyFormat": "markdown",
+            "maxLength": 1200,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "versionHistory",
+        "title": "版本记录",
+        "guidance": "要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "(?=.*\\d{4}-\\d{2}-\\d{2})(?=.*\\d+\\.\\d+)"
+      }
+    ],
+    "allowedExtra": [
+      {
+        "id": "safetyConstraints",
+        "title": "安全约束",
+        "guidance": "要求：列出执行本教程时的禁止事项与安全注意点。每行写明禁止动作或风险点及对应的安全做法；明确不得在文档或示例中写入真实密钥、令牌、口令等敏感凭据。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "validationCommands",
+        "title": "验证命令",
+        "guidance": "要求：仅以描述性文本记录读者应自行执行哪些验证命令及预期结果。本节为纯说明，引擎不执行、不解析、不联网，不得演化为可执行槽位。每行写明验证目的与对应命令文本。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "troubleshooting",
+        "title": "故障排除",
+        "guidance": "要求：以「症状 → 原因 → 解决方法」格式列出常见问题。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "faq",
+        "title": "常见问题",
+        "guidance": "要求：以 Q/A 格式列出常见疑问与解答。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "references",
+        "title": "参考文档",
+        "guidance": "要求：列出相关外部参考资料或权威来源的链接；不要在 references 中重复记录父级文档，父级关系以 parent 节为唯一真源。",
+        "bodyFormat": "markdown",
+        "maxLength": 600,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "externalReferences",
+            "title": "外部参考",
+            "guidance": "要求：列出相关外部参考资料、标准文档或资料入口的链接。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          },
+          {
+            "id": "authoritativeSources",
+            "title": "权威来源",
+            "guidance": "要求：列出可作为依据的权威来源链接；不要记录父级文档。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "appendix",
+        "title": "附录",
+        "guidance": "要求：放置不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "misc",
+        "title": "其他项",
+        "guidance": "要求：仅放置暂时无法归入以上各节的零散内容。每项必须说明无法归类的原因、后续应迁入的正式槽位，以及清理条件。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      }
+    ],
+    "strict": true
+  }
+}

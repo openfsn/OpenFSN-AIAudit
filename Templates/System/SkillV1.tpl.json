@@ -1,0 +1,93 @@
+{
+  "id": "SkillV1",
+  "version": "1.0.2",
+  "discovery": {
+    "useWhen": "Use when defining a reusable skill's trigger conditions, workflow and boundaries so an agent can discover and apply it correctly."
+  },
+  "headingBracketNotePolicy": "requiredWhenNote",
+  "evolution": {
+    "mode": "addOnly",
+    "breakingChange": "forbidden"
+  },
+  "metadata": {
+    "required": [
+      "id",
+      "protocol",
+      "template",
+      "status",
+      "module",
+      "version",
+      "datetime",
+      "type"
+    ]
+  },
+  "rules": {
+    "requireP": false,
+    "requireF": false,
+    "requireT": false,
+    "constraints": {
+      "pMustReferenceF": false,
+      "fMustBeReferencedByP": false,
+      "tMustReferenceP": false
+    }
+  },
+  "audit": {
+    "templateBindingRequired": true,
+    "lockVersion": true,
+    "trustLoopBinding": true
+  },
+  "sections": {
+    "documentTitle": {
+      "id": "title",
+      "title": "技能标题",
+      "guidance": "要求：用一句话概括本技能解决什么问题。",
+      "guidanceRequired": false,
+      "bodyFormat": "markdown",
+      "maxLength": 200,
+      "regexp": "^(?=(?:\\s*[\\p{L}\\p{N}\\p{P}\\p{S}\\p{M}]){30,})(?!.*[\\p{Cc}\\p{Cf}])\\S[^\\r\\n]*\\S$"
+    },
+    "required": [
+      {
+        "id": "trigger",
+        "title": "触发条件",
+        "guidance": "要求：说明何时应使用本技能。列出可识别的触发场景与适用前提，便于代理正确选型。",
+        "guidanceRequired": false,
+        "bodyFormat": "markdown",
+        "maxLength": 500,
+        "regexp": ""
+      },
+      {
+        "id": "workflow",
+        "title": "工作流程",
+        "guidance": "要求：按执行顺序列出本技能的步骤。每步包含操作说明与预期结果。 可选用 GFM 复选框 `- [ ]` 标注可执行项；流程定义不强制。",
+        "guidanceRequired": false,
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "constraints",
+        "title": "约束与边界",
+        "guidance": "要求：列出本技能不处理的范围、红线与禁止事项，以及与其他技能的边界划分。",
+        "guidanceRequired": false,
+        "bodyFormat": "markdown",
+        "maxLength": 1000,
+        "regexp": ""
+      },
+      {
+        "id": "examples",
+        "title": "示例",
+        "guidance": "要求：提供典型触发场景与正确执行示例。每个示例标注输入、操作与预期结果。",
+        "guidanceRequired": false,
+        "bodyFormat": "markdown",
+        "maxLength": 1000,
+        "regexp": "",
+        "subsections": []
+      }
+    ],
+    "allowedExtra": [
+    ],
+    "strict": true
+  }
+}

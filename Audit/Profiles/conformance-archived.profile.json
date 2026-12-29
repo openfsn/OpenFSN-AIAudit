@@ -1,0 +1,12 @@
+{
+  "id": "conformance-archived",
+  "version": "1.0.0",
+  "coreVersion": ">=1.0.0 <2.0.0",
+  "target": "template-contract",
+  "status": "archived",
+  "addsRoles": [],
+  "addsRules": [],
+  "tightens": [],
+  "extends": [],
+  "conflictsWith": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "aiep-doc-engineering",
+  "version": "1.0.0",
+  "coreVersion": ">=1.0.0 <2.0.0",
+  "target": "template-contract",
+  "status": "active",
+  "addsRoles": [],
+  "addsRules": [
+    "document-rules.doc-stale",
+    "document-rules.doc-too-large",
+    "document-rules.too-many-sections",
+    "document-rules.too-many-items",
+    "document-rules.field-value-too-long",
+    "document-rules.too-many-outbound-refs",
+    "document-rules.too-many-inbound-refs",
+    "document-rules.too-many-cochange-edges",
+    "document-rules.single-responsibility-violation",
+    "document-rules.item-id-reuse"
+  ],
+  "tightens": [],
+  "extends": [],
+  "conflictsWith": []
+}

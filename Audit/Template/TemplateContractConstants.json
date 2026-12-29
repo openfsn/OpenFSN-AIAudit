@@ -1,0 +1,71 @@
+{
+  "_note": "模板契约系统统一语义常量。Validator / Loader / Gate / Diff 均从此文件读取，禁止各自硬编码。",
+
+  "validBodyFormats": {
+    "": true,
+    "markdown": "markdown",
+    "plaintext": "plaintext",
+    "json": "json",
+    "typescript": "typescript",
+    "javascript": "javascript",
+    "yaml": "yaml",
+    "xml": "xml",
+    "html": "html",
+    "css": "css",
+    "shell": "bash",
+    "python": "python",
+    "sql": "sql",
+    "toml": "toml",
+    "ini": "ini",
+    "go": "go",
+    "rust": "rust",
+    "java": "java",
+    "kotlin": "kotlin",
+    "swift": "swift",
+    "csharp": "csharp",
+    "cpp": "cpp",
+    "ruby": "ruby",
+    "php": "php",
+    "dockerfile": "dockerfile",
+    "markdownFence": "markdown"
+  },
+
+  "allowedAuditKeys": ["templateBindingRequired", "lockVersion", "trustLoopBinding"],
+
+  "forbiddenChainRuleKeys": ["minP", "requirePtoF", "requireFtoT", "requireAtLeastOnePass"],
+
+  "forbiddenHostSemanticFields": ["requiredSections", "rules", "metadata", "implementationTracking", "searchSlots"],
+
+  "headingBracketNotePolicyValues": {
+    "requiredWhenNote": "requiredWhenNote",
+    "off": "off"
+  },
+
+  "evolutionModeValues": {
+    "addOnly": "addOnly",
+    "add-only": "addOnly"
+  },
+
+  "requiredMetadataFields": ["id", "protocol", "template", "status", "module", "version", "datetime", "type"],
+
+  "requiredFormat": null,
+  "requiredProtocolPattern": "^aiep@\\d+\\.\\d+$",
+
+  "featureItemStatuses": ["done", "partial", "pending", "blocked"],
+
+  "acceptanceItemStatuses": ["pass", "fail", "pending", "blocked"],
+
+  "doneEvidenceFields": ["files", "tests"],
+
+  "sectionGateKeys": ["id", "title", "note"],
+
+  "sectionAdditiveKeys": ["guidance", "guidanceRequired", "maxLength", "bodyFormat", "regexp", "subsections", "search"],
+
+  "sectionSearchKeys": ["role", "weight"],
+
+  "sectionSearchRoles": ["identity", "navigation", "summary", "scope", "implementation", "risk", "status", "evidence", "operation", "reference"],
+
+  "maxHeadingDepth": 6,
+
+  "sectionComplexityGovernedThreshold": 3
+}

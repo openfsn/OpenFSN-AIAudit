@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/aiep/manifest.schema.json",
+  "title": "AIEP Manifest Schema",
+  "description": "AIEP §16.3 Manifest JSON Schema。一次 validate 运行的元数据快照。",
+  "type": "object",
+  "required": ["version", "runId", "decision", "datetime"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Manifest schema 版本"
+    },
+    "runId": {
+      "type": "string",
+      "description": "本次运行的唯一标识"
+    },
+    "gitHead": {
+      "type": "string",
+      "description": "Git HEAD SHA（可选）"
+    },
+    "configHash": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]+:[a-f0-9]+$",
+      "description": "配置快照哈希，格式 <algorithm>:<base16>"
+    },
+    "digestAlgorithm": {
+      "type": "string",
+      "enum": ["sha256", "sha3-256", "blake3", "sm3"],
+      "default": "sha256",
+      "description": "哈希算法，默认 sha256"
+    },
+    "rulesCount": {
+      "type": "number",
+      "description": "执行的规则总数"
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "WARN"],
+      "description": "本次运行的总体判定"
+    },
+    "primaryRuleId": {
+      "type": "string",
+      "description": "导致 decision 的主要 ruleId"
+    },
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "运行时间，RFC 3339"
+    },
+    "entriesHash": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]+:[a-f0-9]+$",
+      "description": "所有 ProofEntry 经规范化序列化后的摘要，用于自检 proof.jsonl 完整性"
+    },
+    "multiProtocol": {
+      "type": "boolean",
+      "default": false,
+      "description": "本次 run 是否处理了不同 protocol MINOR 的受管文档共存"
+    }
+  },
+  "additionalProperties": false
+}

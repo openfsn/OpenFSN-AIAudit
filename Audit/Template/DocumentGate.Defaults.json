@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "appliesToTemplates": [
+    "GovernancePlanV1",
+    "ImplementationPlanV1",
+    "ImplementationV1",
+    "AuditConfigGuideV1"
+  ],
+  "requiredSections": ["实现状态", "功能清单", "验收记录"],
+  "requireEvidenceForDone": true,
+  "doneEvidenceFields": ["files", "tests"]
+}

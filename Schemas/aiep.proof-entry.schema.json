@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/aiep/proof-entry.schema.json",
+  "title": "AIEP ProofEntry Schema",
+  "description": "AIEP §16.2 ProofEntry JSON Schema。proof.jsonl 中每行的结构。",
+  "type": "object",
+  "required": ["ruleId", "level", "timestamp"],
+  "properties": {
+    "ruleId": {
+      "type": "string",
+      "description": "规则标识，形如 <scope>.<key>"
+    },
+    "numericId": {
+      "type": "string",
+      "description": "数字别名，如 AIEP-D-03，用于 SARIF/日志紧凑场景"
+    },
+    "level": {
+      "type": "string",
+      "enum": ["failure", "warning", "pass", "skipped"],
+      "description": "判定级别"
+    },
+    "reason": {
+      "type": "string",
+      "description": "当 level=skipped 时的跳过原因，如 disabled-by-config"
+    },
+    "file": {
+      "type": "string",
+      "description": "关联文件路径（相对仓库根）"
+    },
+    "itemId": {
+      "type": "string",
+      "description": "关联的 Item ID"
+    },
+    "message": {
+      "type": "string",
+      "description": "人类可读消息（locale-dependent）"
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "证据文件路径或哈希值列表"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 时间戳"
+    },
+    "executionHash": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]+:[a-f0-9]+$",
+      "description": "跨 run 去重哈希，格式 <algorithm>:<base16>"
+    }
+  },
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {
+      "description": "厂商扩展字段"
+    }
+  }
+}

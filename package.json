@@ -1,0 +1,78 @@
+{
+  "name": "@openfsn/aiaudit",
+  "version": "0.2.20",
+  "description": "Ecosystem-neutral repository audit engine: managed documents, config governance, managed-package gating. Part of OpenFSN, usable standalone.",
+  "author": "OpenFSN Contributors",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aiaudit",
+    "ai-governance",
+    "code-audit",
+    "document-gate",
+    "trust-loop",
+    "git-hooks",
+    "ci",
+    "cli",
+    "openfsn"
+  ],
+  "homepage": "https://github.com/openfsn/OpenFSN-AIAudit#readme",
+  "bugs": {
+    "url": "https://github.com/openfsn/OpenFSN-AIAudit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openfsn/OpenFSN-AIAudit.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "aiaudit": "./AIAudit.js"
+  },
+  "files": [
+    "AIAudit.js",
+    "CliText.js",
+    "Audit/",
+    "bootstrap/",
+    "Templates/",
+    "Schemas/",
+    "Vendor/",
+    "TemplateDiff/",
+    "GitHooks/",
+    "AuditDefaults.config.js",
+    "GUIDE.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "pkg": {
+    "scripts": [
+      "AIAudit.js"
+    ],
+    "assets": [
+      "Audit/**/*",
+      "bootstrap/**/*",
+      "Templates/**/*",
+      "Schemas/**/*",
+      "Vendor/**/*",
+      "AuditDefaults.config.js",
+      "TemplateDiff/**/*",
+      "GitHooks/**/*",
+      "Audit/Profiles/**/*"
+    ],
+    "targets": [
+      "node22-linux-x64",
+      "node22-win-x64"
+    ],
+    "outputPath": "dist/bin/OpenFSN-AIAudit"
+  },
+  "scripts": {
+    "build:windows": "pkg . -t node22-win-x64 -o dist/bin/win-x64/OpenFSN-AIAudit.exe",
+    "build:linux": "pkg . -t node22-linux-x64 -o dist/bin/linux-x64/OpenFSN-AIAudit",
+    "build:all": "npm run build:windows && npm run build:linux",
+    "tpl:generate-allowlist": "node Audit/Template/GenerateAllowlist.js"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "6.19.0"
+  }
+}

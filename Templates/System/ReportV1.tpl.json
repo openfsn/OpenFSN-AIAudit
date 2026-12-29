@@ -1,0 +1,301 @@
+{
+  "id": "ReportV1",
+  "version": "1.2.2",
+  "discovery": {
+    "useWhen": "Use when summarising a finished investigation so methodology, evidence-backed findings and conclusions stay together."
+  },
+  "headingBracketNotePolicy": "requiredWhenNote",
+  "evolution": {
+    "mode": "addOnly",
+    "breakingChange": "forbidden"
+  },
+  "metadata": {
+    "required": [
+      "id",
+      "protocol",
+      "template",
+      "status",
+      "module",
+      "version",
+      "datetime",
+      "type"
+    ]
+  },
+  "rules": {
+    "requireP": false,
+    "requireF": false,
+    "requireT": false,
+    "constraints": {
+      "pMustReferenceF": false,
+      "fMustBeReferencedByP": false,
+      "tMustReferenceP": false
+    }
+  },
+  "audit": {
+    "templateBindingRequired": true,
+    "lockVersion": true,
+    "trustLoopBinding": true
+  },
+  "sections": {
+    "documentTitle": {
+      "id": "title",
+      "title": "报告标题",
+      "guidance": "要求：用一句话概括报告核心发现或结论。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。",
+      "bodyFormat": "markdown",
+      "maxLength": 500,
+      "regexp": "^(?=(?:\\s*[\\p{L}\\p{N}\\p{P}\\p{S}\\p{M}]){30,})(?!.*[\\p{Cc}\\p{Cf}])\\S[^\\r\\n]*\\S$"
+    },
+    "required": [
+      {
+        "id": "tableOfContents",
+        "title": "目录",
+        "guidance": "要求：列出本文档所有 ## 节标题，每节配一句话简要说明。必须使用 Markdown 表格格式。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": ""
+      },
+      {
+        "id": "parent",
+        "title": "父级文档",
+        "guidance": "要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。",
+        "bodyFormat": "markdown",
+        "maxLength": 500,
+        "regexp": "\\[[^\\]]+\\]\\([^)]+\\.md\\)"
+      },
+      {
+        "id": "overview",
+        "title": "概述",
+        "guidance": "要求：概述本文档的目的、背景、目标读者、范围与边界。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "purpose",
+            "title": "目的",
+            "guidance": "要求：说明本文档为何存在，需要解决、记录或约束什么问题。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "background",
+            "title": "背景",
+            "guidance": "要求：说明文档产生的上下文、触发条件或已有事实基础。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "targetAudience",
+            "title": "目标读者",
+            "guidance": "要求：说明谁应该阅读本文档，以及读者需要从文档中获得什么信息。",
+            "bodyFormat": "markdown",
+            "maxLength": 800,
+            "regexp": ""
+          },
+          {
+            "id": "scopeBoundary",
+            "title": "范围与边界",
+            "guidance": "要求：说明本文档覆盖什么、不覆盖什么，以及需要遵守的边界。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "scope",
+        "title": "范围与边界",
+        "guidance": "要求：明确报告覆盖的系统、时间段、数据来源。列出不在范围内的内容。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "methodology",
+        "title": "方法论",
+        "guidance": "要求：说明调查或分析采用的方法、工具、数据来源与验证手段。确保结论可复现。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "findings",
+        "title": "发现",
+        "guidance": "要求：按重要性排列报告的核心发现。每条发现应有数据或证据支撑。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "conclusions",
+        "title": "结论",
+        "guidance": "要求：基于发现得出的结论。结论必须由发现直接支撑，不做无据推断。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "recommendations",
+        "title": "建议",
+        "guidance": "要求：基于结论提出的可操作建议。每条建议应指明责任方和优先级。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "currentStatus",
+        "title": "当前状态",
+        "guidance": "要求：说明当前所处阶段、当前目标和进度摘要，方便读者判断文档时效性。",
+        "bodyFormat": "markdown",
+        "maxLength": 800,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "stage",
+            "title": "阶段",
+            "guidance": "要求：说明文档或事项当前所处阶段。",
+            "bodyFormat": "markdown",
+            "maxLength": 600,
+            "regexp": ""
+          },
+          {
+            "id": "currentGoal",
+            "title": "当前目标",
+            "guidance": "要求：说明当前阶段正在达成的目标。",
+            "bodyFormat": "markdown",
+            "maxLength": 600,
+            "regexp": ""
+          },
+          {
+            "id": "progressSummary",
+            "title": "进度摘要",
+            "guidance": "要求：概述已完成、进行中和待处理的关键状态。",
+            "bodyFormat": "markdown",
+            "maxLength": 1200,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "versionHistory",
+        "title": "版本记录",
+        "guidance": "要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "(?=.*\\d{4}-\\d{2}-\\d{2})(?=.*\\d+\\.\\d+)"
+      }
+    ],
+    "allowedExtra": [
+      {
+        "id": "evalSection",
+        "title": "评估",
+        "guidance": "要求：用 Markdown 表格记录评估结果。表格列必须为：数据集 | 基准 | 指标 | 阈值 | 严重度。每行对应一项评估，阈值写通过线，严重度写未达标时的影响等级。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "subgroupAnalysis",
+        "title": "分组分析",
+        "guidance": "要求：按用户群体、数据切片或场景维度拆分评估结果，说明各分组表现差异与潜在偏差。无分组差异时写明并给出依据。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "reproducibility",
+        "title": "可复现性",
+        "guidance": "要求：记录复现本报告结论所需的环境、数据版本、随机种子、运行步骤与产物位置，使第三方能独立复跑。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "structuredRules",
+        "title": "约束规则",
+        "guidance": "要求：以 policy/<id> 单行条目描述报告相关约束。每行格式必须为：- policy/<id>: <约束描述>; bind=feature/<id>[,feature/<id>...]。<id> 使用小写字母、数字和连字符；约束描述必须可人工检查或测试验证；bind 指向相关 feature 条目，多个 feature 用逗号分隔。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "featureList",
+        "title": "关联功能",
+        "guidance": "要求：以 feature/<id> 单行条目罗列相关功能。每行格式必须为：- feature/<id>: <done|partial|pending|blocked>: <描述>; type=<doc|code|config>; files=<路径>[,<路径>]; tests=<路径>[,<路径>]。<id> 使用小写字母、数字和连字符；done 表示已完成，partial 表示部分完成，pending 表示待实施，blocked 表示被阻塞；files 和 tests 使用仓库相对路径，多个路径用逗号分隔。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "acceptanceRecords",
+        "title": "验收记录",
+        "guidance": "要求：以 test/<id> 单行条目记录验收结论。每行格式必须为：- test/<id>: <pass|fail|pending|blocked>: <验收说明>; covers=policy/<id>[,policy/<id>...]; reviewed=<who>; datetime=<YYYY-MM-DDTHH:mm:ssZ 或 YYYY-MM-DDTHH:mm:ss+HH:mm>。covers 指向本文件中的 policy 条目；reviewed 写验收人或角色；datetime 示例：2026-05-25T10:30:00Z；使用时区偏移时按 +HH:mm 或 -HH:mm 填写。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "evidenceList",
+        "title": "证据清单",
+        "guidance": "要求：汇总报告中引用的所有证据来源，每条注明来源、采集时间和可信度。 每个可执行步骤用 GFM 复选框 `- [ ]` 单列，完成后改为 `- [x]`。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "references",
+        "title": "参考文档",
+        "guidance": "要求：列出相关外部参考资料或权威来源的链接；不要在 references 中重复记录父级文档，父级关系以 parent 节为唯一真源。",
+        "bodyFormat": "markdown",
+        "maxLength": 600,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "externalReferences",
+            "title": "外部参考",
+            "guidance": "要求：列出相关外部参考资料、标准文档或资料入口的链接。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          },
+          {
+            "id": "authoritativeSources",
+            "title": "权威来源",
+            "guidance": "要求：列出可作为依据的权威来源链接；不要记录父级文档。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "appendix",
+        "title": "附录",
+        "guidance": "要求：放置不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "misc",
+        "title": "其他项",
+        "guidance": "要求：仅放置暂时无法归入以上各节的零散内容。每项必须说明无法归类的原因、后续应迁入的正式槽位，以及清理条件。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      }
+    ],
+    "strict": true
+  }
+}

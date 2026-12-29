@@ -1,0 +1,166 @@
+{
+  "id": "TaskListV1",
+  "version": "1.0.2",
+  "discovery": {
+    "useWhen": "Use when maintaining a prioritized queue of pending tasks that tells any collaborator what should be done next."
+  },
+  "headingBracketNotePolicy": "requiredWhenNote",
+  "evolution": {
+    "mode": "addOnly",
+    "breakingChange": "forbidden"
+  },
+  "metadata": {
+    "required": [
+      "id",
+      "protocol",
+      "template",
+      "status",
+      "module",
+      "version",
+      "datetime",
+      "type"
+    ]
+  },
+  "rules": {
+    "requireP": false,
+    "requireF": false,
+    "requireT": false,
+    "constraints": {
+      "pMustReferenceF": true,
+      "fMustBeReferencedByP": true,
+      "tMustReferenceP": true
+    }
+  },
+  "audit": {
+    "templateBindingRequired": true,
+    "lockVersion": true,
+    "trustLoopBinding": true
+  },
+  "sections": {
+    "documentTitle": {
+      "id": "title",
+      "title": "任务队列标题",
+      "guidance": "要求：用一句话概括本任务队列覆盖的项目或范围。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。",
+      "bodyFormat": "markdown",
+      "maxLength": 500,
+      "regexp": "^(?=(?:\\s*[\\p{L}\\p{N}\\p{P}\\p{S}\\p{M}]){30,})(?!.*[\\p{Cc}\\p{Cf}])\\S[^\\r\\n]*\\S$"
+    },
+    "required": [
+      {
+        "id": "parent",
+        "title": "父级文档",
+        "guidance": "要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。",
+        "bodyFormat": "markdown",
+        "maxLength": 500,
+        "regexp": "\\[[^\\]]+\\]\\([^)]+\\.md\\)"
+      },
+      {
+        "id": "overview",
+        "title": "说明",
+        "guidance": "要求：概述本文档的目的、背景、目标读者、范围与边界。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "purpose",
+            "title": "目的",
+            "guidance": "要求：说明本文档为何存在，需要解决、记录或约束什么问题。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "background",
+            "title": "背景",
+            "guidance": "要求：说明文档产生的上下文、触发条件或已有事实基础。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "targetAudience",
+            "title": "目标读者",
+            "guidance": "要求：说明谁应该阅读本文档，以及读者需要从文档中获得什么信息。",
+            "bodyFormat": "markdown",
+            "maxLength": 800,
+            "regexp": ""
+          },
+          {
+            "id": "scopeBoundary",
+            "title": "范围与边界",
+            "guidance": "要求：说明本文档覆盖什么、不覆盖什么，以及需要遵守的边界。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "tasks",
+        "title": "任务队列",
+        "guidance": "要求：每个任务一个三级标题，格式 ### task-NNN [标题]，NNN 为三位数字序号，从 001 起递增，不复用已删除的序号。条目正文用无序列表写：优先级（用说明节声明的词表）、状态（用说明节声明的词表）、关联项（可选，引用进度表工作项的 id）、验收（写可验证的完成判据）。普通任务文档须至少保留一条合法任务；metadata.module=root 的规范根索引可在初始化时没有近期条目，但必须使用空分片 sentinel，且近期区唯一内容为 `- 暂无近期条目。`，不得留白或伪造条目。根索引近期任务须简短，并链接合法 TaskListV1 分片及目标原始 rawSHA256。已完成任务的归档由维护者通过受管文档流程执行。任务子项中的步骤仍用 GFM 复选框 `- [ ]` 和 `- [x]`；不改变 `### task-NNN` 标题格式。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "### task-\\d{3} \\[",
+        "subsections": []
+      }
+    ],
+    "allowedExtra": [
+      {
+        "id": "shardingPolicy",
+        "title": "分片策略",
+        "guidance": "要求：根任务索引的实际摘要写在 overview.purpose；近期区最多 10 条紧凑任务，每条都链接合法 TaskListV1 分片及目标原始字节 rawSHA256。初始索引使用 currentShard: empty; rawSHA256=empty，近期区唯一内容为 `- 暂无近期条目。`，不编造分片或摘要。维护者按既有 maxEntries 与原始 UTF-8 容量约定通过受管文档流程滚动分片；默认读取摘要、近期入口和命中分片。",
+        "bodyFormat": "markdown",
+        "maxLength": 1200,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "references",
+        "title": "参考文档",
+        "guidance": "要求：列出相关外部参考资料或权威来源的链接；不要在 references 中重复记录父级文档，父级关系以 parent 节为唯一真源。",
+        "bodyFormat": "markdown",
+        "maxLength": 600,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "externalReferences",
+            "title": "外部参考",
+            "guidance": "要求：列出相关外部参考资料、标准文档或资料入口的链接。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          },
+          {
+            "id": "authoritativeSources",
+            "title": "权威来源",
+            "guidance": "要求：列出可作为依据的权威来源链接；不要记录父级文档。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "appendix",
+        "title": "附录",
+        "guidance": "要求：放置不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "misc",
+        "title": "其他项",
+        "guidance": "要求：仅放置暂时无法归入以上各节的零散内容。每项必须说明无法归类的原因、后续应迁入的正式槽位，以及清理条件。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      }
+    ],
+    "strict": true
+  }
+}

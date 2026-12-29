@@ -1,0 +1,323 @@
+{
+  "id": "ProjectPromptV1",
+  "version": "1.0.3",
+  "discovery": {
+    "useWhen": "Use when capturing a repository's authoritative project prompt so an AI collaborator can quickly learn its stack and architecture, its build and test commands, and the development redlines."
+  },
+  "headingBracketNotePolicy": "requiredWhenNote",
+  "evolution": {
+    "mode": "addOnly",
+    "breakingChange": "forbidden"
+  },
+  "metadata": {
+    "required": [
+      "id",
+      "protocol",
+      "template",
+      "status",
+      "module",
+      "version",
+      "datetime",
+      "type"
+    ]
+  },
+  "rules": {
+    "requireP": false,
+    "requireF": false,
+    "requireT": false,
+    "constraints": {
+      "pMustReferenceF": false,
+      "fMustBeReferencedByP": false,
+      "tMustReferenceP": false
+    }
+  },
+  "audit": {
+    "templateBindingRequired": true,
+    "lockVersion": true,
+    "trustLoopBinding": true
+  },
+  "sections": {
+    "documentTitle": {
+      "id": "title",
+      "title": "项目提示词标题",
+      "guidance": "要求：用一句话概括本项目是什么、给在此仓库协作的 AI 看。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。",
+      "bodyFormat": "markdown",
+      "maxLength": 500,
+      "regexp": "^(?=(?:\\s*[\\p{L}\\p{N}\\p{P}\\p{S}\\p{M}]){30,})(?!.*[\\p{Cc}\\p{Cf}])\\S[^\\r\\n]*\\S$",
+      "search": {
+        "role": "identity",
+        "weight": 5
+      }
+    },
+    "required": [
+      {
+        "id": "tableOfContents",
+        "title": "目录",
+        "guidance": "要求：列出本文档所有 ## 节标题，每节配一句话简要说明。必须使用 Markdown 表格格式。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": ""
+      },
+      {
+        "id": "overview",
+        "title": "项目概述",
+        "guidance": "要求：概述本文档的目的、背景、目标读者、范围与边界。",
+        "bodyFormat": "markdown",
+        "maxLength": 1500,
+        "regexp": "",
+        "search": {
+          "role": "summary",
+          "weight": 4
+        },
+        "subsections": [
+          {
+            "id": "purpose",
+            "title": "目的",
+            "guidance": "要求：说明本文档为何存在，需要解决、记录或约束什么问题。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "background",
+            "title": "背景",
+            "guidance": "要求：说明文档产生的上下文、触发条件或已有事实基础。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          },
+          {
+            "id": "targetAudience",
+            "title": "目标读者",
+            "guidance": "要求：说明谁应该阅读本文档，以及读者需要从文档中获得什么信息。",
+            "bodyFormat": "markdown",
+            "maxLength": 800,
+            "regexp": ""
+          },
+          {
+            "id": "scopeBoundary",
+            "title": "范围与边界",
+            "guidance": "要求：说明本文档覆盖什么、不覆盖什么，以及需要遵守的边界。",
+            "bodyFormat": "markdown",
+            "maxLength": 1500,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "techStack",
+        "title": "技术栈",
+        "guidance": "要求：列出语言、框架、包管理器、数据库与运行环境及其版本基线。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "architecture",
+        "title": "架构与目录",
+        "guidance": "要求：说明模块划分、关键目录与文件落点、依赖方向与包边界。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "commands",
+        "title": "常用命令",
+        "guidance": "要求：用代码围栏列出安装、构建、测试、运行与审计等高频命令及其用途。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "```",
+        "search": {
+          "role": "operation",
+          "weight": 5
+        }
+      },
+      {
+        "id": "codeStyle",
+        "title": "代码规范",
+        "guidance": "要求：列出命名约定、目录边界、导入规则、注释偏好与提交粒度。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "testing",
+        "title": "测试与验收",
+        "guidance": "要求：说明改动后必须运行的检查命令，以及哪些代码路径需要补测试。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "redlines",
+        "title": "红线与禁止项",
+        "guidance": "要求：用否定句列出本项目特有的禁止事项与不可逾越边界，并写明不得提交真实密钥、令牌或口令；避免只写通用安全常识。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "禁止|不得|不可|不要|勿|严禁|不准|never|Never|Don't|don't",
+        "search": {
+          "role": "risk",
+          "weight": 5
+        }
+      },
+      {
+        "id": "workflow",
+        "title": "开发工作流",
+        "guidance": "要求：按顺序说明开始前要读什么、如何编码与自检、如何提交，让协作者能照着执行。 可选用 GFM 复选框 `- [ ]` 标注可执行项；流程定义不强制。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "documentIndex",
+        "title": "文档索引",
+        "guidance": "要求：以「需要了解什么对应读哪个文档」的形式列出关键文档指引；若本文档作为项目级协作入口（如 AGENTS.md），可列出共享状态索引作为稳定导航，但不得要求每轮任务更新 AGENTS.md；共享状态按需写入对应日志、进度、任务或教训文档。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "search": {
+          "role": "navigation",
+          "weight": 5
+        }
+      },
+      {
+        "id": "roadmap",
+        "title": "阶段与优先级",
+        "guidance": "要求：列出当前阶段、里程碑与任务优先级排序及其取舍理由。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": ""
+      },
+      {
+        "id": "currentStatus",
+        "title": "当前状态",
+        "guidance": "要求：说明当前所处阶段、当前目标和进度摘要，方便读者判断文档时效性。",
+        "bodyFormat": "markdown",
+        "maxLength": 800,
+        "regexp": "",
+        "search": {
+          "role": "status",
+          "weight": 4
+        },
+        "subsections": [
+          {
+            "id": "stage",
+            "title": "阶段",
+            "guidance": "要求：说明文档或事项当前所处阶段。",
+            "bodyFormat": "markdown",
+            "maxLength": 600,
+            "regexp": ""
+          },
+          {
+            "id": "currentGoal",
+            "title": "当前目标",
+            "guidance": "要求：说明当前阶段正在达成的目标。",
+            "bodyFormat": "markdown",
+            "maxLength": 600,
+            "regexp": ""
+          },
+          {
+            "id": "progressSummary",
+            "title": "进度摘要",
+            "guidance": "要求：概述已完成、进行中和待处理的关键状态。",
+            "bodyFormat": "markdown",
+            "maxLength": 1200,
+            "regexp": ""
+          }
+        ]
+      }
+    ],
+    "allowedExtra": [
+      {
+        "id": "aiaudit",
+        "title": "AI审计系统",
+        "guidance": "要求：由 AIAudit 自动维护，包含 Mermaid 流程图和当前 aiaudit 空命令输出；不要手工编辑本节。",
+        "bodyFormat": "markdown",
+        "maxLength": 8000,
+        "regexp": "```mermaid",
+        "subsections": []
+      },
+      {
+        "id": "openfsnDocs",
+        "title": "OpenFSN 生态必读文档规范",
+        "guidance": "要求：由 @openfsn/docs 自动维护，列出进入任务前必须读取的生态规范入口；不要手工编辑本节。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "packages/docs",
+        "subsections": []
+      },
+      {
+        "id": "collaborationProtocol",
+        "title": "协作约定",
+        "guidance": "要求：列出回复语言、提问与确认方式、对齐节奏等人机协作约定。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "keyInterfaces",
+        "title": "关键接口",
+        "guidance": "要求：列出跨模块或跨进程的关键接口与契约位置及其用途。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "deployment",
+        "title": "部署与发布",
+        "guidance": "要求：说明部署目标、发布流程与远程约定，并写明不得提交真实凭据。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "references",
+        "title": "参考文档",
+        "guidance": "要求：列出相关外部参考资料或权威来源的链接；不要在 references 中重复记录父级文档，父级关系以 parent 节为唯一真源。",
+        "bodyFormat": "markdown",
+        "maxLength": 600,
+        "regexp": "",
+        "subsections": [
+          {
+            "id": "externalReferences",
+            "title": "外部参考",
+            "guidance": "要求：列出相关外部参考资料、标准文档或资料入口的链接。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          },
+          {
+            "id": "authoritativeSources",
+            "title": "权威来源",
+            "guidance": "要求：列出可作为依据的权威来源链接；不要记录父级文档。",
+            "bodyFormat": "markdown",
+            "maxLength": 1000,
+            "regexp": ""
+          }
+        ]
+      },
+      {
+        "id": "appendix",
+        "title": "附录",
+        "guidance": "要求：放置不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      },
+      {
+        "id": "misc",
+        "title": "其他项",
+        "guidance": "要求：仅放置暂时无法归入以上各节的零散内容。每项必须说明无法归类的原因、后续应迁入的正式槽位，以及清理条件。",
+        "bodyFormat": "markdown",
+        "maxLength": 2000,
+        "regexp": "",
+        "subsections": []
+      }
+    ],
+    "strict": true
+  }
+}
