@@ -10,6 +10,12 @@ const {
   safeReadFile,
 } = require('./FileUtils.js');
 const { assertGitPathsRepresentable, getAllTrackedFiles, getChangedFiles, git, isGitRepo } = require('./GitUtils.js');
+const {
+  createDiffNumstatState,
+  extractAddedDiffLines,
+  getRawSideDiff,
+  hasAddedLinesForState,
+} = require('./DiffNumstatCache.js');
 const { mergeAuditConfig } = require('./AuditConfig.js');
 const { parseFrontMatter } = require('./DocumentGate/MarkdownDocumentParser.js');
 const { getDocumentGateConfig } = require('./DocumentGate/DocumentGateConfig.js');
@@ -141,6 +147,13 @@ function createAuditContext({ root, entryFile, options = {}, config = {}, rawUse
   const topLevelDirs = getTopLevelDirs(nonDocFiles);
   const codeAnchors = collectCodeAnchors(normalizedRoot, changedFiles, mergedConfig);
   const strictCoreActive = isStrictCoreActive(filePaths, mergedConfig.strictCorePaths);
+  // 单次审计上下文级 diff/numstat 缓存委托给 DiffNumstatCache，
+  // SecurityRawSnapshot 的实时磁盘/index 原字节捕获与 TOCTOU areStable 复核绝不在此缓存。
+  const diffState = createDiffNumstatState({
+    root: normalizedRoot,
+    gitRepo,
+    allowNumstatShortcut: testOverride === null,
+  });
 
   return {
     root: normalizedRoot,
@@ -164,9 +177,12 @@ function createAuditContext({ root, entryFile, options = {}, config = {}, rawUse
     hasPlanDoc,
     nonDocFiles,
     topLevelDirs,
-    getChangedText,
+    hasAddedLines: (file) => hasAddedLinesForState(file, diffState),
+    getChangedText(file) {
+      return getChangedTextWithState.call(this, file, diffState);
+    },
     getSecurityChangedSources(file, snapshotManager) {
-      return getSecurityChangedSources.call(this, file, snapshotManager);
+      return getSecurityChangedSources.call(this, file, snapshotManager, diffState);
     },
     getCommitMessage,
     getConfigForFile: (file) => getConfigForFile(file, mergedConfig),
@@ -241,6 +257,38 @@ function isDocAnchorManagedFile(file, docAnchorConfig) {
   return !docAnchorConfig.excludePatterns.some((pattern) => pattern.test(file));
 }
 
+function getChangedTextWithState(file, diffState) {
+  if (!file || typeof file.path !== 'string' || !file.path) return '';
+  const status = typeof file.status === 'string' ? file.status : '';
+  const filePath = normalizePath(file.path);
+  const cacheKey = `${status}\0${filePath}`;
+  if (diffState && this.root === diffState.root && diffState.changedTextCache.has(cacheKey)) {
+    return diffState.changedTextCache.get(cacheKey);
+  }
+
+  let text = '';
+  if (status === '??') {
+    const absolute = path.join(this.root, filePath);
+    const fileConfig = this.getConfigForFile(filePath);
+    if (fs.existsSync(absolute) && isTextFile(filePath, fileConfig.textExtensions)) {
+      text = safeReadFile(absolute, fileConfig.maxReadableBytes);
+    }
+  } else if (diffState && this.root === diffState.root) {
+    if (hasAddedLinesForState(file, diffState)) {
+      const worktreeAdded = extractAddedDiffLines(getRawSideDiff(diffState, 'worktree', filePath));
+      const cachedAdded = extractAddedDiffLines(getRawSideDiff(diffState, 'cached', filePath));
+      text = [worktreeAdded, cachedAdded].filter(Boolean).join('\n');
+    }
+  } else {
+    text = getChangedText.call(this, file);
+  }
+
+  if (diffState && this.root === diffState.root) {
+    diffState.changedTextCache.set(cacheKey, text);
+  }
+  return text;
+}
+
 function getChangedText(file) {
   if (file.status === '??') {
     const absolute = path.join(this.root, file.path);
@@ -249,26 +297,12 @@ function getChangedText(file) {
     return safeReadFile(absolute, fileConfig.maxReadableBytes);
   }
 
-  const diff = [
-    git(this.root, ['--literal-pathspecs', 'diff', '--', file.path]),
-    git(this.root, ['--literal-pathspecs', 'diff', '--cached', '--', file.path]),
-  ].join('\n');
-
-  return diff
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith('+') && !line.startsWith('+++'))
-    .map((line) => line.slice(1))
-    .join('\n');
+  const worktreeDiff = git(this.root, ['--literal-pathspecs', 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--', file.path]);
+  const cachedDiff = git(this.root, ['--literal-pathspecs', 'diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv', '--', file.path]);
+  return [extractAddedDiffLines(worktreeDiff), extractAddedDiffLines(cachedDiff)].filter(Boolean).join('\n');
 }
 
-function extractAddedDiffLines(diff) {
-  return String(diff || '').split(/\r?\n/u)
-    .filter((line) => line.startsWith('+') && !line.startsWith('+++'))
-    .map((line) => line.slice(1))
-    .join('\n');
-}
-
-function getSecurityChangedSources(file, snapshotManager) {
+function getSecurityChangedSources(file, snapshotManager, diffState = null) {
   const fileConfig = file ? this.getConfigForFile(file.path) : this.config;
   if (!file || !snapshotManager || !isTextFile(file.path, fileConfig.textExtensions)) {
     return { content: '', sources: [], snapshots: [], available: false };
@@ -287,12 +321,17 @@ function getSecurityChangedSources(file, snapshotManager) {
   }
 
   const indexSnapshot = snapshotManager.capture(file.path, 'index', fileConfig.maxReadableBytes);
-  const worktreeDiff = git(this.root, [
-    '--literal-pathspecs', 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--', file.path,
-  ]);
-  const indexDiff = git(this.root, [
-    '--literal-pathspecs', 'diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv', '--', file.path,
-  ]);
+  const useCache = diffState && this.root === diffState.root;
+  const worktreeDiff = useCache
+    ? getRawSideDiff(diffState, 'worktree', file.path)
+    : git(this.root, [
+      '--literal-pathspecs', 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--', file.path,
+    ]);
+  const indexDiff = useCache
+    ? getRawSideDiff(diffState, 'cached', file.path)
+    : git(this.root, [
+      '--literal-pathspecs', 'diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv', '--', file.path,
+    ]);
   const extract = typeof snapshotManager.extractAddedLines === 'function'
     ? snapshotManager.extractAddedLines.bind(snapshotManager)
     : () => ({ ok: false, text: '' });

@@ -1,20 +1,16 @@
 // @aiep ci-focused-cleanup-plan#feature/first-batch
 const { getChangedFiles, git, splitNul } = require('./GitUtils.js');
 
+// 仅 CI 工作流编排改动强制展开三组全量重型矩阵；常规源码、文档与单测改动按命中专项精细触发，日常保持核心闭环。
 const SHARED_INPUTS = [
-  /^(?:package(?:-lock)?\.json|\.gitignore|\.gitattributes|\.npmrc)$/,
   /^\.github\/workflows\//,
-  /^\.openfsn\/aiaudit\/[^/]*config\./,
-  /^packages\/aiaudit\/(?:AIAudit\.js|CliText\.js|AiAudit[^/]*\.js|AuditDefaults\.config\.js|package\.json)$/,
-  // 两个矩阵均执行完整审计引擎，公共运行时和原件身份使用同一触发范围。
-  /^packages\/aiaudit\/(?:Audit|Templates|Schemas|GitHooks|Profiles|Vendor|bootstrap)\//,
-  /^Tests\/AuditIntegration\/(?:Helpers\/|Fixtures\/|AiAudit\.test\.config\.js|CheckCiQuietOutput\.mjs)/,
 ];
 const MULTI_PLAN_INPUT = /^Tests\/AuditIntegration\/(?:CheckAcceptanceMultiPlanReacceptance|Acceptance(?:MultiPlanReacceptance|MixedAuditOnly|WorktreeBlobBatch))/;
 const RECEIPT_INPUT = /^Tests\/AuditIntegration\/(?:CheckManagedUpdate|ManagedUpdate|ManagedCloseout|ManagedSuccessive|(?:Check)?DocUpdateFeatureStatusBatch|CheckPlanReceiptValidationReuse|PlanReceiptInspectionReuse|AcceptanceEvidenceDecodeReuse)/;
+const HEAVY_ACCEPTANCE_INPUT = /^Tests\/AuditIntegration\/(?:CheckAcceptance(?:ConfigDoneReacceptance|ConfigDoneRejections|CodeDonePeerIsolation|Retirement|EvidenceLossRecovery|ReacceptanceBatch)|CheckDocSessionBindingAdoption|CheckDocCloseout(?:FreshnessReplaceStale|Incremental|TestedRename|RenameCaseReplacement))/;
 
 function selectAcceptanceMatrices(cwd, { base, hosted, force }) {
-  const all = { multiPlan: true, receipt: true };
+  const all = { multiPlan: true, receipt: true, heavyAcceptance: true };
   if (force || (hosted && !base)) return all;
   try {
     const head = git(cwd, ['rev-parse', '--verify', 'HEAD^{commit}']).trim();
@@ -32,6 +28,7 @@ function selectAcceptanceMatrices(cwd, { base, hosted, force }) {
     return {
       multiPlan: files.some((file) => MULTI_PLAN_INPUT.test(file)),
       receipt: files.some((file) => RECEIPT_INPUT.test(file)),
+      heavyAcceptance: files.some((file) => HEAVY_ACCEPTANCE_INPUT.test(file)),
     };
   } catch {
     // 基线不完整时执行完整矩阵。

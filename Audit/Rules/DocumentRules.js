@@ -13,6 +13,11 @@ const {
   checkPlanCodeTestProofsBatch,
 } = require('./PlanAcceptanceRules.js');
 const { resolveAcceptanceCommand } = require('../Acceptance/AcceptanceProofRunner.js');
+const {
+  commandScopeCoversTest,
+  resolveTestInvocation,
+  sameRepoFilePath,
+} = require('../Acceptance/TestInvocationMapping.js');
 const { collectDocWriteProofWarnings } = require('./DocWriteProofRules.js');
 // @aiep aiep-implementation-plan#feature/pr01-17-archive
 
@@ -260,7 +265,7 @@ function checkPlanReadiness(context, file, doc, results) {
     message: `${file}: active PlanV1 尚不可执行：${problems.join('；')}`,
     files: [file],
     source: source(context),
-    suggestion: '为每个 feature 补齐非占位 owner、type、仓库相对 files= 与 tests=；直接 Node 脚本或已注册的 Vitest 单次 run / vitest-json 命令须精确覆盖测试路径。future 路径可尚不存在。',
+    suggestion: '为每个 feature 补齐非占位 owner、type、仓库相对 files= 与 tests=；.js/.mjs/.cjs 可直接运行，.ts/.mts/.cts/.tsx 等路径须在已启用的 commandProfile.commands 中登记安全 Node（含 --experimental-strip-types）或 Vitest 单次 run / vitest-json 命令并由 scopeFiles 精确覆盖。future 路径可尚不存在。',
     tags: ['docs', 'document-rules'],
   }));
 }
@@ -286,17 +291,41 @@ function isUsablePlanPaths(values) {
 function getExecutableTestProblem(values, context) {
   if (!isUsablePlanPaths(values)) return '缺少有效映射：tests/命令映射';
   const gateConfig = context.config?.documentGate || {};
-  let commands;
+  const profileEnabled = gateConfig.commandProfile?.enabled === true;
+  let resolvedCommands;
   const problems = [];
   for (const value of values) {
     if (['.js', '.mjs', '.cjs'].includes(path.posix.extname(value).toLowerCase())) continue;
-    if (!commands) commands = Object.keys(gateConfig.commandProfile?.commands || {}).map((commandId) =>
-      resolveAcceptanceCommand({ repoRoot: context.root, gateConfig, commandId }))
-      .filter((resolved) => resolved.vitestInvocation);
+    if (!profileEnabled) {
+      problems.push(`${value} 未登记覆盖该目标的测试命令映射`);
+      continue;
+    }
+    if (!resolvedCommands) {
+      resolvedCommands = Object.keys(gateConfig.commandProfile?.commands || {}).map((commandId) => ({
+        commandId,
+        resolved: resolveAcceptanceCommand({ repoRoot: context.root, gateConfig, commandId }),
+      }));
+    }
     const expected = path.resolve(context.root, value);
-    const matching = commands.filter((resolved) => resolved.vitestInvocation.files.some((file) => path.relative(file, expected) === ''));
-    if (matching.some((resolved) => resolved.ok)) continue;
-    const reasons = [...new Set(matching.map((resolved) => resolved.message))];
+    const matches = [];
+    for (const { resolved } of resolvedCommands) {
+      if (resolved.vitestInvocation) {
+        if (!resolved.vitestInvocation.files.some((file) => sameRepoFilePath(file, expected))) continue;
+        matches.push(resolved.ok ? { ok: true } : { ok: false, reason: resolved.message });
+        continue;
+      }
+      if (!resolved.ok || !resolved.command) continue;
+      // 复用单一映射真源识别安全的直接 Node 脚本与 node --test 命令，防止 argv 提及或危险选项绕过。
+      const invocation = resolveTestInvocation(resolved.command, context.root);
+      if (!invocation || !invocation.files.some((file) => sameRepoFilePath(file, expected))) continue;
+      if (!commandScopeCoversTest(resolved.command, context.root, value)) {
+        matches.push({ ok: false, reason: `scopeFiles 未覆盖 ${value}` });
+        continue;
+      }
+      matches.push({ ok: true });
+    }
+    if (matches.some((item) => item.ok)) continue;
+    const reasons = [...new Set(matches.map((item) => item.reason).filter(Boolean))];
     problems.push(reasons.length > 0
       ? `${value} 已登记测试命令映射，但不可用：${reasons.join('；')}`
       : `${value} 未登记覆盖该目标的测试命令映射`);

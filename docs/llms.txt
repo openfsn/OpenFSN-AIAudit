@@ -1,0 +1,47 @@
+# OpenFSN-AIAudit
+
+> AI Coding Governance, Project Memory, Managed Document Gate, and Verifiable Git Audit CLI (`aiaudit` / `@openfsn/aiaudit`). Zero third-party runtime dependencies (Node.js `>=20`). 面向 AI 开发的工程规范、项目记忆、文档门禁与可信审计 CLI。
+
+## Core Capabilities / 核心能力
+
+- **Managed Document Gate / 受管文档门禁**: Validates structured Markdown documents against 19 system JSON template contracts (`PlanV1`, `ArchitectureV1`, `SpecV1`, `GuideV1`, `DecisionV1`, `ApiV1`, `ProjectPromptV1`, etc.) with front matter, required sections, code anchors, and lifecycle rules.
+- **Persistent Project Memory / 跨会话项目记忆**: Keeps plans, progress, task lists, logs, and lessons in Git so AI coding agents (Claude Code, Codex, Cursor, Antigravity, OpenFSN-AI, Windsurf via `AGENTS.md`) resume accurately across sessions.
+- **Configurable Git Rules & Co-Change Checks / 可配置 Git 规则与联动检查**: Enforces root directory allowlists, file size caps, protected directories, API-to-doc co-change rules, and staged secret scanning (`aiaudit security staged-secrets --json`).
+- **Verifiable Trust Loop / Trust Loop 可信证据闭环**: Emits per-rule proofs, read-only DCF consistency anchors, and deterministic exit codes without bypassing gates.
+- **Pure TS & Vitest Acceptance Mapping (0.2.21+)**: Supports `vitest-json`, direct Node scripts, and allowlisted `--experimental-strip-types` pure TypeScript (`.ts`/`.mts`/`.cts`/`.tsx`) + `node --test --test-reporter=tap` invocations via `commandProfile.commands`.
+
+## Deterministic Exit Code Contract / 唯一退出码契约
+
+- `0`: Audit passed / 审计通过
+- `1`: Rule failure / 规则失败 (e.g., `cochangeRules`, `staged-secrets`, source size limits)
+- `2`: Document Gate block or uninitialized host / 文档门禁或宿主未就绪阻断 (`host-bootstrap.not-initialized`)
+- `3`: Internal consistency or Trust Loop integrity violation / 内部一致性或 Trust Loop 校验违例
+
+## Quick Installation & Common Commands / 安装与常用命令
+
+- Prebuilt x64 binaries & `.tgz` tarball: https://github.com/openfsn/OpenFSN-AIAudit/releases/tag/v0.2.21
+- Windows install: `.\OpenFSN-AIAudit-win-x64.exe install --global`
+- Linux install: `chmod +x OpenFSN-AIAudit-linux-x64 && ./OpenFSN-AIAudit-linux-x64 install --global`
+- From source (Node.js >= 20): `git clone https://github.com/openfsn/OpenFSN-AIAudit.git && cd OpenFSN-AIAudit && npm install --global . --install-links`
+- Initialize repository: `aiaudit init --git` (or `aiaudit init --json` in an existing Git repo)
+- Diagnose readiness: `aiaudit doctor --json`
+- Audit staged/working changes: `aiaudit audit --json`
+- Managed doc workflow: `aiaudit doc list --json`, `aiaudit doc create`, `aiaudit doc update` (`answer -> preview -> apply`), `aiaudit doc closeout`
+- Fast plan test check: `aiaudit verify plan --file <PlanV1> --fast --json`
+- Verify latest proof: `aiaudit verify --latest --json`
+- Scan staged secrets: `aiaudit security staged-secrets --json`
+
+## Key Templates & Built-in Skills / 模板与技能
+
+- **19 System Templates**: `PlanV1`, `SpecV1`, `ArchitectureV1`, `DecisionV1`, `DesignV1`, `ApiV1`, `ProjectPromptV1`, `PromptV1`, `AgentV1`, `SkillV1`, `PolicyV1`, `WorkflowV1`, `GuideV1`, `ProgressV1`, `TaskListV1`, `LogV1`, `LessonsV1`, `ReportV1`, `UniversalV1`.
+- **38 Built-in Skills**: Covers product scope, requirements, brainstorming, architecture, doc-first planning, plan execution, coding, debugging, refactoring, dependency management, TDD, testing, code review, security, secret-guard, shell-safety, verify, commit, finish, UI design, and game development disciplines.
+
+## Authoritative Links / 权威链接
+
+- Interactive Homepage: https://openfsn.github.io/OpenFSN-AIAudit/
+- Mobile Walkthrough: https://openfsn.github.io/OpenFSN-AIAudit/short.html
+- GitHub Repository: https://github.com/openfsn/OpenFSN-AIAudit
+- Release v0.2.21: https://github.com/openfsn/OpenFSN-AIAudit/releases/tag/v0.2.21
+- Usage & Operations Guide: https://github.com/openfsn/OpenFSN-AIAudit/blob/main/GUIDE.md
+- Changelog: https://github.com/openfsn/OpenFSN-AIAudit/blob/main/CHANGELOG.md
+- License (Apache-2.0): https://github.com/openfsn/OpenFSN-AIAudit/blob/main/LICENSE

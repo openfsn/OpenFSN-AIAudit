@@ -6,7 +6,7 @@ const { findPlanAcceptanceOrderViolation } = require('./PlanAcceptanceOrder.js')
 const { resolveAcceptanceCommand } = require('../Acceptance/AcceptanceProofRunner.js');
 const { withAcceptanceEvidenceDecodeScope } = require('../Acceptance/AcceptanceEvidenceDecodeScope.js');
 const { isAcceptanceAuditCodeTestCovered } = require('../Acceptance/AcceptanceAuditContext.js');
-const { resolveVitestTestInvocation } = require('../Acceptance/VitestTestInvocation.js');
+const { commandInvokesTest, normalizeScopedPathKey } = require('../Acceptance/TestInvocationMapping.js');
 const {
   decodePlanContent,
   hashPlanContent,
@@ -173,10 +173,13 @@ function isFreshAcceptanceForTest(context, file, acceptance, testPath, sourceFil
       : (Array.isArray(verifiedReceipt.proof.freshness?.scopeFiles?.entries)
         ? verifiedReceipt.proof.freshness.scopeFiles.entries.map((item) => item?.path)
         : []);
-    shared.scoped = new Set(scopedPaths.map((item) => normalizePath(String(item || '').trim())));
+    shared.scoped = new Set(scopedPaths.map((item) => normalizeScopedPathKey(item)).filter(Boolean));
   }
   return Boolean(shared.scoped) && [...sourceFiles, testPath]
-    .every((item) => shared.scoped.has(normalizePath(String(item || '').trim())));
+    .every((item) => {
+      const scopedKey = normalizeScopedPathKey(item);
+      return Boolean(scopedKey) && shared.scoped.has(scopedKey);
+    });
 }
 
 function readCurrentPlanHash(repoRoot, file) {
@@ -192,44 +195,6 @@ function readCurrentPlanHash(repoRoot, file) {
   } catch {
     return '';
   }
-}
-
-function commandInvokesTest(command, repoRoot, testPath) {
-  const vitest = resolveVitestTestInvocation(command, repoRoot);
-  if (vitest) {
-    const expected = path.resolve(repoRoot, testPath);
-    return vitest.files.some((file) => process.platform === 'win32'
-      ? file.toLowerCase() === expected.toLowerCase() : file === expected);
-  }
-  if (command?.resultContract === 'vitest-json') return false;
-  const executable = path.basename(String(command?.executable || '')).toLowerCase();
-  if (!['node', 'node.exe'].includes(executable) || !Array.isArray(command?.args)) return false;
-  const expected = path.resolve(repoRoot, testPath);
-  if (command.args[0] !== '--test') {
-    const script = String(command.args[0] || '').trim();
-    return Boolean(script) && !script.startsWith('-') && path.resolve(command.cwdAbsolute || repoRoot, script) === expected;
-  }
-  const scripts = [];
-  let reporterSeen = false;
-  let concurrencySeen = false;
-  let readingOptions = true;
-  for (const raw of command.args.slice(1)) {
-    const item = String(raw || '').trim();
-    if (!item) return false;
-    if (readingOptions && item.startsWith('-')) {
-      if (item === '--test-reporter=tap' && !reporterSeen) reporterSeen = true;
-      else if (item === '--test-concurrency=1' && !concurrencySeen) concurrencySeen = true;
-      else return false;
-      continue;
-    }
-    readingOptions = false;
-    scripts.push(item);
-  }
-  if (scripts.length === 0 || scripts.some((script) => !script || script.startsWith('-'))) return false;
-  return scripts.some((script) => {
-    const absolute = path.isAbsolute(script) ? path.resolve(script) : path.resolve(command.cwdAbsolute || repoRoot, script);
-    return absolute === expected;
-  });
 }
 
 function source(context) {

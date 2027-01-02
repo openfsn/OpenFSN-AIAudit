@@ -5,7 +5,8 @@ const { getDocumentGateConfig, getMarkdownLengthGovernanceConfig } = require('./
 const { validateManagedDocumentContent } = require('./DocumentGate/DocumentGate.js');
 const { resolveAcceptanceCommand, listAcceptanceCommandTargetFiles } = require('./Acceptance/AcceptanceProofRunner.js');
 const { readAcceptanceProof } = require('./Acceptance/AcceptanceProofStore.js');
-const { verifyAcceptanceProofAndCaptureDelta } = require('./Acceptance/AcceptanceProofFreshness.js');
+const { verifyAcceptanceProofAndCaptureDelta, verifyAcceptanceProofsAndCaptureDeltas } = require('./Acceptance/AcceptanceProofFreshness.js');
+const { withAcceptanceEvidenceDecodeScope } = require('./Acceptance/AcceptanceEvidenceDecodeScope.js');
 const { executeDocWriteTransaction } = require('./DocSessionStore.js');
 const { withDocWriteLock } = require('./DocManagedWriteLock.js');
 const { createDocOperationId, writeDocOperation } = require('./DocOperationProof.js');
@@ -89,106 +90,133 @@ async function runDocCloseoutLocked(context, options, support) {
   const proofEntries = [];
   const commandIds = new Set();
 
-  for (const proofRef of proofRefs) {
-    const proofResult = readAcceptanceProof({ repoRoot: context.root, proofRef });
-    if (!proofResult.ok) {
-      const validRef = /^\.openfsn\/aiaudit\/TrustLoop\/AcceptanceProofs\/[a-f0-9]{64}\.json$/.test(proofRef);
-      const status = validRef && ['E_ACCEPTANCE_PROOF_MISSING', 'E_ACCEPTANCE_PROOF_REF_INVALID'].includes(proofResult.code) ? 'unverified' : 'failed';
-      return closeoutFailure(status, 'E_CLOSEOUT_PROOF_UNVERIFIED', proofResult.message, { causeCode: proofResult.code });
-    }
-    const proof = proofResult.proof;
-    proofEntries.push({ proof, proofRef, rawHash: proofResult.rawHash });
-    const resolution = resolveAcceptanceCommand({ repoRoot: context.root, commandId: proof.commandId, gateConfig });
-    if (!resolution.ok) return closeoutFailure(resolution.status || 'failed', resolution.code, resolution.message);
-    const command = resolution.command;
-    if (commandIds.has(proof.commandId)) {
-      return closeoutFailure('failed', 'E_CLOSEOUT_PROOF_COMMAND_DUPLICATE', `一个 closeout 批次不能重复包含 commandId=${proof.commandId}。`);
-    }
-    commandIds.add(proof.commandId);
-    if (command.commandSpecHash !== proof.commandSpecHash) {
-      return closeoutFailure('failed', 'E_CLOSEOUT_COMMAND_STALE', `proof ${proofRef} 的 commandSpecHash 与当前 commandProfile 不一致。`);
-    }
-    if (!Array.isArray(command.scopeFiles) || !command.scopeFiles.includes(file)) {
-      return closeoutFailure('failed', 'E_CLOSEOUT_PROOF_TARGET', `proof ${proofRef} 的当前命令 scopeFiles 未绑定目标 Plan。`);
-    }
-    const safeFields = validateCloseoutFields(proof);
-    if (!safeFields.ok) return closeoutFailure('failed', safeFields.code, safeFields.message);
-    if (proof.ok !== true || proof.status !== 'passed' || proof.exitCode !== 0) {
-      return closeoutFailure('failed', 'E_CLOSEOUT_PROOF_NOT_PASS', `只有 verified passed acceptance proof 才能 closeout：${proofRef}`);
-    }
-
-    const verifiedAt = String(proof.finishedAt || '');
-    const identityReceipt = buildCloseoutReceipt({
-      proofRef, proofHash: proof.proofHash, commandId: proof.commandId,
-      commandSpecHash: proof.commandSpecHash, status: 'passed', fresh: 'verified', verifiedAt,
-      targetPlan: file, planBeforeHash, planAfterHash: '',
-      allowedDelta: { sections: ['acceptanceRecords', 'currentStatus'] },
-      scope: proof.scope, createdAt: verifiedAt,
-    });
-    const existing = readCloseoutReceipt({ repoRoot: context.root, receiptRef: identityReceipt.receiptRef });
-    if (existing.ok) {
-      const evidence = findReceiptEvidence(before, existing.receipt.receiptId);
-      const valid = validateCloseoutReceipt({
-        repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile,
-        gateConfig, targetPlan: file, currentPlanHash: planBeforeHash, evidence, receipt: existing.receipt,
-      });
-      if (valid.ok) {
-        prepared.push({ proof, command, identityReceipt: existing.receipt, existingReceipt: existing.receipt });
-        continue;
+  const peerTargetPlans = listAcceptanceCommandTargetFiles(gateConfig).filter((item) => item !== file);
+  const prepEntries = [];
+  const pendingDelta = [];
+  const flushPendingFreshness = () => {
+    if (!pendingDelta.length) return null;
+    const freshnessList = pendingDelta.length === 1
+      ? [verifyAcceptanceProofAndCaptureDelta(pendingDelta[0].deltaInput)]
+      : verifyAcceptanceProofsAndCaptureDeltas(pendingDelta.map((item) => item.deltaInput));
+    for (let idx = 0; idx < pendingDelta.length; idx += 1) {
+      const entry = pendingDelta[idx];
+      const freshness = freshnessList[idx];
+      if (!freshness.ok) return closeoutFailure(freshness.status || 'failed', freshness.code, freshness.message);
+      const allowedDelta = {
+        schemaVersion: 1, targetPlan: file, sections: ['acceptanceRecords', 'currentStatus'],
+        allowedPaths: [file, docOpPath], docOpProofRef: docOpPath,
+        proofPostStateHash: freshness.proofPostStateHash, environment: freshness.snapshot,
+        ...(freshness.snapshot.schemaVersion === 3 ? { proofRawHash: entry.proofRawHash } : {}),
+      };
+      const verifiedIdentityReceipt = buildCloseoutReceipt({ ...entry.identityReceipt, allowedDelta });
+      if (verifiedIdentityReceipt.receiptId !== entry.identityReceipt.receiptId) {
+        return closeoutFailure('failed', 'E_CLOSEOUT_RECEIPT_IDENTITY', 'receipt 身份在 allowedDelta 绑定后发生变化。');
       }
+      entry.preparedItem = {
+        proof: entry.proof, command: entry.command, replacement: entry.replacement,
+        identityReceipt: verifiedIdentityReceipt,
+        record: buildAcceptanceRecord(verifiedIdentityReceipt, entry.proof, before, entry.command, context.root),
+      };
     }
+    return null;
+  };
+  const prepFailure = withAcceptanceEvidenceDecodeScope(() => {
+    for (const proofRef of proofRefs) {
+      const proofResult = readAcceptanceProof({ repoRoot: context.root, proofRef });
+      if (!proofResult.ok) {
+        const validRef = /^\.openfsn\/aiaudit\/TrustLoop\/AcceptanceProofs\/[a-f0-9]{64}\.json$/.test(proofRef);
+        const status = validRef && ['E_ACCEPTANCE_PROOF_MISSING', 'E_ACCEPTANCE_PROOF_REF_INVALID'].includes(proofResult.code) ? 'unverified' : 'failed';
+        return flushPendingFreshness() || closeoutFailure(status, 'E_CLOSEOUT_PROOF_UNVERIFIED', proofResult.message, { causeCode: proofResult.code });
+      }
+      const proof = proofResult.proof;
+      proofEntries.push({ proof, proofRef, rawHash: proofResult.rawHash });
+      const resolution = resolveAcceptanceCommand({ repoRoot: context.root, commandId: proof.commandId, gateConfig });
+      if (!resolution.ok) return flushPendingFreshness() || closeoutFailure(resolution.status || 'failed', resolution.code, resolution.message);
+      const command = resolution.command;
+      if (commandIds.has(proof.commandId)) {
+        return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_PROOF_COMMAND_DUPLICATE', `一个 closeout 批次不能重复包含 commandId=${proof.commandId}。`);
+      }
+      commandIds.add(proof.commandId);
+      if (command.commandSpecHash !== proof.commandSpecHash) {
+        return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_COMMAND_STALE', `proof ${proofRef} 的 commandSpecHash 与当前 commandProfile 不一致。`);
+      }
+      if (!Array.isArray(command.scopeFiles) || !command.scopeFiles.includes(file)) {
+        return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_PROOF_TARGET', `proof ${proofRef} 的当前命令 scopeFiles 未绑定目标 Plan。`);
+      }
+      const safeFields = validateCloseoutFields(proof);
+      if (!safeFields.ok) return flushPendingFreshness() || closeoutFailure('failed', safeFields.code, safeFields.message);
+      if (proof.ok !== true || proof.status !== 'passed' || proof.exitCode !== 0) {
+        return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_PROOF_NOT_PASS', `只有 verified passed acceptance proof 才能 closeout：${proofRef}`);
+      }
 
-    const priorEvidence = findCommandReceiptEvidence(before, proof.commandId, new Set(obligations.retiredRecordIds));
-    let replacement = null;
-    if (priorEvidence) {
-      const prior = readCloseoutReceipt({ repoRoot: context.root, receiptRef: priorEvidence.receiptRef || '' });
-      const priorHistory = prior.ok
-        ? validateCloseoutReceiptHistory({
-          repoRoot: context.root, targetPlan: file, evidence: priorEvidence, receipt: prior.receipt,
-        })
-        : prior;
-      const priorValidation = prior.ok
-        ? validateCloseoutReceipt({
+      const verifiedAt = String(proof.finishedAt || '');
+      const identityReceipt = buildCloseoutReceipt({
+        proofRef, proofHash: proof.proofHash, commandId: proof.commandId,
+        commandSpecHash: proof.commandSpecHash, status: 'passed', fresh: 'verified', verifiedAt,
+        targetPlan: file, planBeforeHash, planAfterHash: '',
+        allowedDelta: { sections: ['acceptanceRecords', 'currentStatus'] },
+        scope: proof.scope, createdAt: verifiedAt,
+      });
+      const existing = readCloseoutReceipt({ repoRoot: context.root, receiptRef: identityReceipt.receiptRef });
+      if (existing.ok) {
+        const evidence = findReceiptEvidence(before, existing.receipt.receiptId);
+        const valid = validateCloseoutReceipt({
           repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile,
-          gateConfig, targetPlan: file, currentPlanHash: planBeforeHash, evidence: priorEvidence, receipt: prior.receipt,
-        })
-        : prior;
-      if (options.replaceStale !== true) {
-        return closeoutFailure('failed', 'E_CLOSEOUT_COMMAND_ALREADY_CLOSED', `Plan 已含 commandId=${proof.commandId} 的 closeout 记录；失鲜记录必须显式使用 --replace-stale。`, {
-          existingReceiptRef: priorEvidence.receiptRef || '', causeCode: priorValidation.code || '',
+          gateConfig, targetPlan: file, currentPlanHash: planBeforeHash, evidence, receipt: existing.receipt,
         });
+        if (valid.ok) {
+          prepEntries.push({ existingItem: { proof, command, identityReceipt: existing.receipt, existingReceipt: existing.receipt } });
+          continue;
+        }
       }
-      if (!prior.ok) return closeoutFailure('failed', 'E_CLOSEOUT_REPLACE_STALE_RECEIPT', '无法读取既有 closeout receipt，拒绝 replace-stale。', { existingReceiptRef: priorEvidence.receiptRef || '', causeCode: prior.code || '' });
-      if (prior.receipt.targetPlan !== file || prior.receipt.commandId !== proof.commandId) return closeoutFailure('failed', 'E_CLOSEOUT_REPLACE_STALE_TARGET', '既有 closeout receipt 未绑定同一 Plan 与 commandId，拒绝 replace-stale。', { existingReceiptRef: priorEvidence.receiptRef || '' });
-      if (!priorHistory.ok) return closeoutFailure('failed', 'E_CLOSEOUT_REPLACE_STALE_HISTORY', '既有 closeout receipt、proof 或 allowedDelta 历史完整性失败，拒绝 replace-stale。', {
-        existingReceiptRef: priorEvidence.receiptRef || '', causeCode: priorHistory.code || '',
-      });
-      if (priorValidation.ok) return closeoutFailure('failed', 'E_CLOSEOUT_COMMAND_ALREADY_CLOSED', 'Plan 已含仍可验证的 closeout receipt，replace-stale 不得覆盖。', { existingReceiptRef: priorEvidence.receiptRef || '' });
-      replacement = { ...priorEvidence, staleCode: priorValidation.code || '', staleMessage: priorValidation.message || '' };
-    }
 
-    const freshness = verifyAcceptanceProofAndCaptureDelta({
-      proof, repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile, command,
-      allowedPath: file, allowedPaths: [file, docOpPath],
-      peerTargetPlans: listAcceptanceCommandTargetFiles(gateConfig).filter((item) => item !== file),
-    });
-    if (!freshness.ok) return closeoutFailure(freshness.status || 'failed', freshness.code, freshness.message);
-    const allowedDelta = {
-      schemaVersion: 1, targetPlan: file, sections: ['acceptanceRecords', 'currentStatus'],
-      allowedPaths: [file, docOpPath], docOpProofRef: docOpPath,
-      proofPostStateHash: freshness.proofPostStateHash, environment: freshness.snapshot,
-      ...(freshness.snapshot.schemaVersion === 3 ? { proofRawHash: proofResult.rawHash } : {}),
-    };
-    const verifiedIdentityReceipt = buildCloseoutReceipt({ ...identityReceipt, allowedDelta });
-    if (verifiedIdentityReceipt.receiptId !== identityReceipt.receiptId) {
-      return closeoutFailure('failed', 'E_CLOSEOUT_RECEIPT_IDENTITY', 'receipt 身份在 allowedDelta 绑定后发生变化。');
+      const priorEvidence = findCommandReceiptEvidence(before, proof.commandId, new Set(obligations.retiredRecordIds));
+      let replacement = null;
+      if (priorEvidence) {
+        const prior = readCloseoutReceipt({ repoRoot: context.root, receiptRef: priorEvidence.receiptRef || '' });
+        const priorHistory = prior.ok
+          ? validateCloseoutReceiptHistory({
+            repoRoot: context.root, targetPlan: file, evidence: priorEvidence, receipt: prior.receipt,
+          })
+          : prior;
+        const priorValidation = prior.ok
+          ? validateCloseoutReceipt({
+            repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile,
+            gateConfig, targetPlan: file, currentPlanHash: planBeforeHash, evidence: priorEvidence, receipt: prior.receipt,
+          })
+          : prior;
+        if (options.replaceStale !== true) {
+          return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_COMMAND_ALREADY_CLOSED', `Plan 已含 commandId=${proof.commandId} 的 closeout 记录；失鲜记录必须显式使用 --replace-stale。`, {
+            existingReceiptRef: priorEvidence.receiptRef || '', causeCode: priorValidation.code || '',
+          });
+        }
+        if (!prior.ok) return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_REPLACE_STALE_RECEIPT', '无法读取既有 closeout receipt，拒绝 replace-stale。', { existingReceiptRef: priorEvidence.receiptRef || '', causeCode: prior.code || '' });
+        if (prior.receipt.targetPlan !== file || prior.receipt.commandId !== proof.commandId) return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_REPLACE_STALE_TARGET', '既有 closeout receipt 未绑定同一 Plan 与 commandId，拒绝 replace-stale。', { existingReceiptRef: priorEvidence.receiptRef || '' });
+        if (!priorHistory.ok) return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_REPLACE_STALE_HISTORY', '既有 closeout receipt、proof 或 allowedDelta 历史完整性失败，拒绝 replace-stale。', {
+          existingReceiptRef: priorEvidence.receiptRef || '', causeCode: priorHistory.code || '',
+        });
+        if (priorValidation.ok) return flushPendingFreshness() || closeoutFailure('failed', 'E_CLOSEOUT_COMMAND_ALREADY_CLOSED', 'Plan 已含仍可验证的 closeout receipt，replace-stale 不得覆盖。', { existingReceiptRef: priorEvidence.receiptRef || '' });
+        replacement = { ...priorEvidence, staleCode: priorValidation.code || '', staleMessage: priorValidation.message || '' };
+      }
+
+      // 延迟到循环外批量执行 freshness + delta，将 N 倍重复两拍快照合并为单批次同时严格保持先序报错语义。
+      const pendingEntry = {
+        proof, command, replacement, identityReceipt, proofRawHash: proofResult.rawHash,
+        deltaInput: {
+          proof, repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile, command,
+          allowedPath: file, allowedPaths: [file, docOpPath], peerTargetPlans,
+        },
+        preparedItem: null,
+      };
+      pendingDelta.push(pendingEntry);
+      prepEntries.push(pendingEntry);
     }
-    prepared.push({
-      proof, command, replacement,
-      identityReceipt: verifiedIdentityReceipt,
-      record: buildAcceptanceRecord(verifiedIdentityReceipt, proof, before, command, context.root),
-    });
-  }
+    const batchFailure = flushPendingFreshness();
+    if (batchFailure) return batchFailure;
+    for (const entry of prepEntries) prepared.push(entry.existingItem || entry.preparedItem);
+    return null;
+  });
+  if (prepFailure) return prepFailure;
 
   const alreadyClosed = prepared.filter((item) => item.existingReceipt);
   if (alreadyClosed.length > 0) {
@@ -295,19 +323,24 @@ async function runDocCloseoutLocked(context, options, support) {
     };
   }
 
-  for (const receipt of receipts) {
+  // 将与单条 receipt 无关的批次依赖复核提到循环外，消除 N 倍重复全盘验证。
+  const prePersistFailure = withAcceptanceEvidenceDecodeScope(() => {
     if (batchValidation.batch) {
       const verified = verifyReacceptanceBatchDependencies(context, batchValidation.batch);
       if (!verified.ok) return closeoutFailure('failed', verified.code, verified.message);
     }
-    const collision = readCloseoutReceipt({ repoRoot: context.root, receiptRef: receipt.receiptRef });
-    if (collision.ok && collision.receipt.receiptHash !== receipt.receiptHash) {
-      return closeoutFailure('failed', 'E_CLOSEOUT_RECEIPT_WRITE', 'receiptRef 已绑定不同的不可变内容，拒绝开始 Plan 事务。', { receiptRef: receipt.receiptRef });
+    for (const receipt of receipts) {
+      const collision = readCloseoutReceipt({ repoRoot: context.root, receiptRef: receipt.receiptRef });
+      if (collision.ok && collision.receipt.receiptHash !== receipt.receiptHash) {
+        return closeoutFailure('failed', 'E_CLOSEOUT_RECEIPT_WRITE', 'receiptRef 已绑定不同的不可变内容，拒绝开始 Plan 事务。', { receiptRef: receipt.receiptRef });
+      }
+      if (!collision.ok && collision.code !== 'E_CLOSEOUT_RECEIPT_MISSING') {
+        return closeoutFailure('failed', 'E_CLOSEOUT_RECEIPT_WRITE', collision.message, { causeCode: collision.code });
+      }
     }
-    if (!collision.ok && collision.code !== 'E_CLOSEOUT_RECEIPT_MISSING') {
-      return closeoutFailure('failed', 'E_CLOSEOUT_RECEIPT_WRITE', collision.message, { causeCode: collision.code });
-    }
-  }
+    return null;
+  });
+  if (prePersistFailure) return prePersistFailure;
   for (const receipt of receipts) {
     const persisted = persistCloseoutReceipt({ repoRoot: context.root, receipt });
     if (!persisted.ok) return closeoutFailure('failed', 'E_CLOSEOUT_RECEIPT_WRITE', persisted.message, { causeCode: persisted.code, receiptRef: receipt.receiptRef });
@@ -318,17 +351,19 @@ async function runDocCloseoutLocked(context, options, support) {
     let acceptanceGuard;
     if (options.pruneCoveredHistory || retirementDependencies.rawRefs.length || batchValidation.batch?.crossCloseout) {
       try {
-        const batchDeps = batchValidation.batch?.crossCloseout
-          ? captureReacceptanceTransactionDependencies(context, batchValidation.batch) : null;
-        if (batchDeps && !batchDeps.ok) throw new Error('batch-dependency');
-        const guardedIds = [...new Set([...obligations.effectiveApplicableIds, ...obligations.effectiveRequiredIds,
-          ...prepared.map(item => item.proof.commandId), ...(batchDeps?.commandIds || [])])];
-        const states = guardedIds.map(commandId => captureAcceptanceCommandState(context, commandId, file));
-        if (states.some(item => !item.ok)) throw new Error('command-state');
-        acceptanceGuard = createAcceptanceMigrationGuard(context, { file }, [], guardedIds, docOpPath,
-          states.map(item => item.state), [...retirementDependencies.rawRefs, ...(batchDeps?.rawRefs || [])],
-          batchDeps?.configuration || configurationDependency, batchDeps ? { peerTargetPlans: [] } : undefined);
-        if (batchDeps && !verifyReacceptanceBatchDependencies(context, batchValidation.batch).ok) throw new Error('batch-drift');
+        withAcceptanceEvidenceDecodeScope(() => {
+          const batchDeps = batchValidation.batch?.crossCloseout
+            ? captureReacceptanceTransactionDependencies(context, batchValidation.batch) : null;
+          if (batchDeps && !batchDeps.ok) throw new Error('batch-dependency');
+          const guardedIds = [...new Set([...obligations.effectiveApplicableIds, ...obligations.effectiveRequiredIds,
+            ...prepared.map(item => item.proof.commandId), ...(batchDeps?.commandIds || [])])];
+          const states = guardedIds.map(commandId => captureAcceptanceCommandState(context, commandId, file));
+          if (states.some(item => !item.ok)) throw new Error('command-state');
+          acceptanceGuard = createAcceptanceMigrationGuard(context, { file }, [], guardedIds, docOpPath,
+            states.map(item => item.state), [...retirementDependencies.rawRefs, ...(batchDeps?.rawRefs || [])],
+            batchDeps?.configuration || configurationDependency, batchDeps ? { peerTargetPlans: [] } : undefined);
+          if (batchDeps && !verifyReacceptanceBatchDependencies(context, batchValidation.batch).ok) throw new Error('batch-drift');
+        });
       } catch { return closeoutFailure('failed', 'E_CLOSEOUT_DEPENDENCY_INVALID', '无法绑定验收及退役事务依赖，拒绝写入Plan。'); }
     }
     const guard = (transactionContext) => {
@@ -359,13 +394,20 @@ async function runDocCloseoutLocked(context, options, support) {
   try { committedText = decodePlanContent(committedBytes); }
   catch { return closeoutFailure('failed', 'E_CLOSEOUT_PLAN_ENCODING', '写入后的 Plan 不是可逆 UTF-8 字节序列。'); }
   const committedHash = hashPlanContent(committedBytes);
-  for (const receipt of receipts) {
-    const committed = validateCloseoutReceipt({
-      repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile,
-      gateConfig, targetPlan: file, currentPlanHash: committedHash,
-      evidence: findReceiptEvidence(committedText, receipt.receiptId), receipt,
-    });
-    if (!committed.ok) return closeoutFailure(committed.status || 'failed', committed.code, committed.message, { receiptRef: receipt.receiptRef });
+  const committedFailure = withAcceptanceEvidenceDecodeScope(() => {
+    for (const receipt of receipts) {
+      const committed = validateCloseoutReceipt({
+        repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile,
+        gateConfig, targetPlan: file, currentPlanHash: committedHash,
+        evidence: findReceiptEvidence(committedText, receipt.receiptId), receipt,
+      });
+      if (!committed.ok) return { committed, receiptRef: receipt.receiptRef };
+    }
+    return null;
+  });
+  if (committedFailure) {
+    const { committed, receiptRef } = committedFailure;
+    return closeoutFailure(committed.status || 'failed', committed.code, committed.message, { receiptRef });
   }
   return {
     ...successPayload(receipts[0], file, false, false, { opId, docOpPath, replacement }),

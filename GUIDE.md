@@ -1,6 +1,6 @@
 # OpenFSN-AIAudit 命令行包安装、宿主初始化与审计指南
 
-**npm 包**：`@openfsn/aiaudit` · **版本**：运行 `aiaudit --version` · **许可证**：[Apache-2.0](LICENSE) · **仓库入口**：[简体中文](README.md) / [English](README.en.md)
+**npm 包**：`@openfsn/aiaudit` · **版本**：运行 `aiaudit --version`（当前公开发行版 `0.2.21`） · **许可证**：[Apache-2.0](LICENSE) · **仓库入口**：[简体中文](README.md) / [English](README.en.md)
 
 ---
 
@@ -18,8 +18,8 @@
 
 运行主链路前请先确认：
 
-- **Node.js `>=20`**（建议使用仍受支持的 Node.js 22 LTS）。
-- **npm**（用于本地全局安装或打包单文件程序）。
+- **Node.js `>=20`**（建议使用仍受支持的 Node.js 22 LTS；使用原生 `--experimental-strip-types` 执行纯 `.ts` 测试需 Node.js 22+）。
+- **npm**（用于源码包本地安装、离线 tarball 安装或自行打包单文件程序）。
 - **Git**（需可执行 `git diff` / `git ls-files` / `git show`）。
 - **在 Git 仓库内执行审计命令**（非 Git 目录会直接失败）。
 - **本地 Git 提交门禁（可选）**：已有 Git 仓库可运行 `aiaudit init --with-gates --json`；它会覆盖 Git 公共目录中 `hooks/pre-commit` 与 `hooks/commit-msg` 的同名文件，执行前先备份；linked worktree 默认共享该目录，安装会影响共用它的工作树。
@@ -35,11 +35,18 @@
 
 ### 宿主零配置（`.openfsn/aiaudit`）
 
-#### 从产品源码安装或运行
+#### 从 GitHub Releases 单文件或产品源码安装
 
-克隆本仓库后，可从仓库根目录全局安装本地包，或直接使用 Node 运行入口脚本：
+1. **GitHub Releases 预编译单文件（推荐快速上手）**：从 [GitHub Releases](https://github.com/openfsn/OpenFSN-AIAudit/releases/tag/v0.2.21) 下载对应平台单文件并按同版 `SHA256SUMS.txt` 校验：
+   - Windows x64：`.\OpenFSN-AIAudit-win-x64.exe install --global`
+   - Linux x64：`chmod +x OpenFSN-AIAudit-linux-x64 && ./OpenFSN-AIAudit-linux-x64 install --global`（安装后将 `~/.openfsn/aiaudit/bin` 加入 `PATH` 并重开终端）
+2. **从 Release 源码压缩包（`.tgz`）或克隆源码仓库安装（需要 Node.js `>=20`）**：
 
 ```bash
+# 方式 A：直接从 GitHub Releases 下载的 tarball 安装
+npm install --global ./openfsn-aiaudit-0.2.21.tgz
+
+# 方式 B：克隆产品源码仓库并从本地安装
 git clone https://github.com/openfsn/OpenFSN-AIAudit.git
 cd OpenFSN-AIAudit
 npm install --global . --install-links
@@ -51,8 +58,6 @@ npm install --global . --install-links
 node AIAudit.js --version
 node AIAudit.js help
 ```
-
-> 预编译单文件发行包与 npm 公开包（`@openfsn/aiaudit`）计划在后续里程碑发布；单文件安装可使用 `.\OpenFSN-AIAudit-win-x64.exe install --global`（Linux 需将 `~/.openfsn/aiaudit/bin` 加入 `PATH`）。
 
 在目标宿主 Git 仓库中使用：
 
@@ -136,9 +141,10 @@ JSON 结果包含 `hostRoot`、`projectPrompt`、`actions`、`warnings`、`gates
 - `aiaudit doc split-section --file <path> --section <id> --from-line <line> --new-section <id> --title <text> --json` 预览拆分超长 section；`--title` 必填，`--apply` 才写盘和生成 doc-op proof。
 - 多行正文优先使用 `aiaudit doc create/update answer --value-file <仓库相对路径>`；CLI 从 UTF-8 文件读值，不依赖 shell 换行转义。
 
-#### 局部验证与基线
+#### 局部验证、纯 TS 映射与基线
 
-- 日常局部开发先运行 `aiaudit verify --fast`；有 PlanV1 时运行 `aiaudit verify plan --file <PlanV1> --fast`。
+- 日常局部开发先运行 `aiaudit verify --fast`；有 PlanV1 时运行 `aiaudit verify plan --file <PlanV1> --fast --json`。
+- **纯 TS 原生 Node 测试映射（`0.2.21+`）**：对于纯 TypeScript（`.ts`/`.mts`/`.cts`/`.tsx`）ESM 项目，可在 `documentGate.commandProfile.commands` 显式登记带白名单 `--experimental-strip-types` 的直接脚本（`node --experimental-strip-types <test>`）或 `node [--experimental-strip-types] --test [--test-reporter=tap] <test>...`，并确保 `scopeFiles` 覆盖目标测试、源码与 Plan（见 `Audit/Acceptance/TestInvocationMapping.js`；禁止 `-e`/`-p`/`-r`/`--import`/`--loader` 等可注入参数）。
 - `aiaudit audit` 默认使用低成本 `changed` 分类；需要精确区分历史 warning 时传 `--baseline head`。`doc closeout --dry-run` 可先查看替换键和 `acceptanceRecords` 容量。
 - 提交前可运行 `aiaudit security staged-secrets --json` 低噪声扫描 staged diff 新增行中的疑似密钥；该命令只证明本次暂存区，不代表全仓或未暂存草稿安全。
 

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://openfsn.github.io/OpenFSN-AIAudit/sitemap.xml

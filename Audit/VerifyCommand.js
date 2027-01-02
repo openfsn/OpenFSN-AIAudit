@@ -1,7 +1,17 @@
 // @aiep fast-verify-proof-closeout-plan#feature/fast-verify
 const fs = require('fs');
 const path = require('path');
+const auditDefaults = require('../AuditDefaults.config.js');
+const hostDefaults = require('../bootstrap/AiAudit.host.defaults.js');
+const { loadAuditConfig, mergeAuditConfig, resolveConfigPath } = require('./AuditConfig.js');
+const { resolveAcceptanceCommand } = require('./Acceptance/AcceptanceProofRunner.js');
+const {
+  commandScopeCoversTest,
+  resolveTestInvocation,
+  sameRepoFilePath,
+} = require('./Acceptance/TestInvocationMapping.js');
 const { assertGitPathsRepresentable, getChangedFiles, isGitRepo } = require('./GitUtils.js');
+const { getHostRoot, isEngineDevRepo } = require('./HostBootstrap.js');
 const { filterHostUpgradeArtifacts } = require('./HostUpgradeArtifacts.js');
 
 const MAX_FAST_COMMANDS = 5;
@@ -62,7 +72,10 @@ function runFastVerifyCommand(options = {}) {
   const classified = classifyFastVerifyFiles(upgradeArtifacts.files, upgradeArtifacts.ignored);
   const changedPaths = classified.relevant.map((item) => item.path);
   const modules = summarizeModules(changedPaths);
-  const selected = buildSelectedCommands(changedPaths, plan.testPaths);
+  // 仅当 PlanV1 含非 .js/.mjs/.cjs 测试路径时惰性加载目标仓库配置，保持普通 verify --fast 轻量零配置加载边界。
+  const needsCommandProfile = plan.testPaths.some((item) => !/\.(?:c?js|mjs)$/i.test(item));
+  const gateConfig = options.gateConfig || (needsCommandProfile ? loadFastVerifyGateConfig(repoRoot, options) : {});
+  const selected = buildSelectedCommands(changedPaths, plan.testPaths, { repoRoot, gateConfig });
 
   return {
     command: 'verify fast',
@@ -101,12 +114,81 @@ function readFastVerifyPlan(repoRoot, planFile) {
   if (!/^---[\s\S]*?^template:\s*PlanV1\s*$[\s\S]*?^---/m.test(markdown)) {
     return buildFailure(`verify plan --file 仅支持 PlanV1：${planFile}`, planFile);
   }
-  const testPaths = [...markdown.matchAll(/;\s*tests=([^\r\n]+)/g)]
+  // 在分号处截断，避免吞掉紧随其后的 ; owner=... 等元数据字段，并保留安全的非 JS 测试路径。
+  const testPaths = [...markdown.matchAll(/;\s*tests=([^;\r\n]+)/g)]
     .flatMap((match) => match[1].split(','))
-    .map((item) => item.trim().replace(/\\/g, '/'))
-    .filter((item) => item && item !== 'manual' && /\.(?:c?js|mjs)$/i.test(item))
-    .filter((item) => isWithinRoot(root, path.resolve(root, item)) && fs.existsSync(path.resolve(root, item)));
+    .map((item) => item.trim().replace(/\\/g, '/').replace(/^\.\//, ''))
+    .filter((item) => isSafeExistingPlanTestPath(root, item));
   return { ok: true, testPaths: [...new Set(testPaths)] };
+}
+
+function isSafeExistingPlanTestPath(root, normalized) {
+  if (!normalized || normalized === 'manual' || normalized.includes('\0')) return false;
+  if (/^[a-z]:|^\//i.test(normalized) || path.isAbsolute(normalized) || path.win32.isAbsolute(normalized)) return false;
+  if (/[*?\[\]{}]/.test(normalized)) return false;
+  if (normalized.split('/').some((part) => !part || part === '.' || part === '..')) return false;
+  const absolute = path.resolve(root, normalized);
+  if (!isWithinRoot(root, absolute) || path.relative(root, absolute) === '') return false;
+  try {
+    return fs.existsSync(absolute) && fs.statSync(absolute).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function loadFastVerifyGateConfig(repoRoot, options = {}) {
+  try {
+    const devRepo = isEngineDevRepo(repoRoot);
+    const hostRoot = getHostRoot(repoRoot);
+    const configPath = resolveConfigPath(repoRoot, hostRoot, options.configFile);
+    const explicitCliConfig = Boolean(options.configFile && String(options.configFile).trim());
+    const externalConfig = explicitCliConfig
+      && path.resolve(configPath) !== path.join(path.resolve(hostRoot), 'AiAudit.config.js');
+    const layers = [auditDefaults];
+    if (!devRepo && !externalConfig) layers.push(hostDefaults);
+    const userConfig = loadAuditConfig(repoRoot, configPath);
+    const merged = mergeAuditConfig({}, ...layers, userConfig);
+    return merged?.documentGate || {};
+  } catch {
+    return {};
+  }
+}
+
+function collectRegisteredTestMappings(repoRoot, gateConfig) {
+  if (gateConfig?.commandProfile?.enabled !== true) return [];
+  const registry = gateConfig.commandProfile.commands;
+  if (!registry || typeof registry !== 'object') return [];
+  const resolved = [];
+  for (const commandId of Object.keys(registry)) {
+    const result = resolveAcceptanceCommand({ repoRoot, gateConfig, commandId });
+    if (!result.ok || !result.command) continue;
+    const invocation = resolveTestInvocation(result.command, repoRoot);
+    if (!invocation) continue;
+    resolved.push({ commandId, command: result.command, invocation });
+  }
+  return resolved;
+}
+
+function hasControlChars(value) {
+  return /[\r\n\0]/.test(String(value ?? ''));
+}
+
+function formatSuggestedCommand(command, commandId = '') {
+  const cwdRelative = String(command?.cwdRelative || '').trim();
+  if (cwdRelative && cwdRelative !== '.') {
+    const id = String(commandId || command?.commandId || '').trim();
+    if (!id || hasControlChars(id)) return '';
+    const quotedId = quoteCliArg(id);
+    // 非根目录工作目录命令直接在仓库根执行会丢失相对路径上下文，改用带 --command-id 的 acceptance run。
+    return quotedId ? `aiaudit acceptance run --command-id ${quotedId}` : '';
+  }
+  const parts = [command?.executable, ...(Array.isArray(command?.args) ? command.args : [])];
+  if (!parts[0] || parts.some((part) => typeof part !== 'string' || !part || hasControlChars(part))) {
+    return '';
+  }
+  const quoted = parts.map(quoteCliArg);
+  if (quoted.some((part) => !part)) return '';
+  return quoted.join(' ');
 }
 
 function buildFailure(message, planFile) {
@@ -133,16 +215,37 @@ function buildFailure(message, planFile) {
   };
 }
 
-function buildSelectedCommands(changedPaths, testPaths) {
+function buildSelectedCommands(changedPaths, testPaths, context = {}) {
   const normalizedTests = [...new Set(Array.isArray(testPaths) ? testPaths : [])];
   const normalizedChangedPaths = [...new Set(Array.isArray(changedPaths) ? changedPaths : [])];
   const commands = [];
+  let registeredMappings = null;
   for (const file of normalizedTests) {
+    if (/\.(?:c?js|mjs)$/i.test(file)) {
+      commands.push({
+        id: `plan.test.${commands.length + 1}`,
+        command: `node ${quoteCliArg(file)}`,
+        required: true,
+        reason: 'PlanV1 featureList tests= 声明的 focused Node 测试。',
+      });
+      continue;
+    }
+    if (!context.repoRoot) continue;
+    if (registeredMappings === null) {
+      registeredMappings = collectRegisteredTestMappings(context.repoRoot, context.gateConfig);
+    }
+    const expected = path.resolve(context.repoRoot, file);
+    const matched = registeredMappings.find((entry) =>
+      entry.invocation.files.some((target) => sameRepoFilePath(target, expected))
+      && commandScopeCoversTest(entry.command, context.repoRoot, file));
+    if (!matched) continue;
+    const commandText = formatSuggestedCommand(matched.command, matched.commandId);
+    if (!commandText) continue;
     commands.push({
       id: `plan.test.${commands.length + 1}`,
-      command: `node ${quoteCliArg(file)}`,
+      command: commandText,
       required: true,
-      reason: 'PlanV1 featureList tests= 声明的 focused Node 测试。',
+      reason: `PlanV1 featureList tests= 声明且已在 commandProfile (${matched.commandId}) 登记的 focused 测试命令。`,
     });
   }
   for (const mapping of FOCUSED_TEST_MAPPINGS) {
@@ -248,10 +351,13 @@ function isWithinRoot(root, target) {
 
 function quoteCliArg(value) {
   const raw = String(value || '');
-  if (/^[A-Za-z0-9_./:@-]+$/.test(raw)) return raw;
-  return `"${raw.replace(/"/g, '\\"')}"`;
+  if (hasControlChars(raw)) return '';
+  if (/^[A-Za-z0-9_./:@=-]+$/.test(raw)) return raw;
+  return `"${raw.replace(/([\\"])/g, '\\$1')}"`;
 }
 
 module.exports = {
+  formatSuggestedCommand,
+  quoteCliArg,
   runFastVerifyCommand,
 };

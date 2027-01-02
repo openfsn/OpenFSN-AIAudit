@@ -358,6 +358,10 @@ function checkSecurityCriticalKeywords(context) {
     if (!context.shouldScanContent(file.path) || isMarkdown(file.path) || isAuditInfrastructureFile(file.path, context)) {
       continue;
     }
+    // 纯无新增行的删除项直接跳过，避免抓取已删文件无效快照；有新增/??/重命名/二进制仍保留完整校验。
+    if (typeof context.hasAddedLines === 'function' && !context.hasAddedLines(file)) {
+      continue;
+    }
     const content = context.getChangedText(file);
     let currentSource;
     for (const item of context.config.securityCriticalPatterns) {
@@ -385,6 +389,9 @@ function checkSecurityCriticalKeywords(context) {
         continue;
       }
       if (item.label === '危险 shell 执行') {
+        if (item.pattern.global || item.pattern.sticky) item.pattern.lastIndex = 0;
+        if (!item.pattern.test(content)) continue;
+        if (item.pattern.global || item.pattern.sticky) item.pattern.lastIndex = 0;
         const shellResult = evaluateDangerousShellSnapshot({
           context,
           file,
@@ -745,11 +752,14 @@ function checkAuditOnlyChange(context) {
 }
 
 function matchPatternsInChangedText(context, patterns, shouldScan) {
+  if (!Array.isArray(patterns) || patterns.length === 0) return [];
   const matches = [];
 
   for (const file of context.changedFiles) {
     if (!shouldScan(file.path)) continue;
+    if (typeof context.hasAddedLines === 'function' && !context.hasAddedLines(file)) continue;
     const content = context.getChangedText(file);
+    if (!content) continue;
     for (const item of patterns) {
       if (item.pattern.test(content)) {
         matches.push(`${file.path} (${item.label})`);

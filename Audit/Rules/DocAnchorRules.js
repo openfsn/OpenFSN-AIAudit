@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { isCodeFile, normalizePath, safeReadFile } = require('../FileUtils.js');
-const { resolveHeadObjectPath } = require('../GitUtils.js');
+const { git, isExplicitUnbornHeadError, splitNul } = require('../GitUtils.js');
 const { failure, warning } = require('../RuleRunner.js');
 const { extractCodeAnchors } = require('../DocAnchor/CodeAnnotationParser.js');
 const { resolveRuleLevel } = require('../RuleLevelPolicy.js');
@@ -351,23 +351,114 @@ function getRegressionKeys(context, currentAnchorKeySet) {
   return regressions;
 }
 
+const MAX_HEAD_BLOB_BATCH_COUNT = 256;
+const MAX_HEAD_BLOB_BATCH_BYTES = 8 * 1024 * 1024;
+const DEFAULT_HEAD_READ_LIMIT = 1024 * 1024;
+
+function resolveHeadMaxReadableBytes(config) {
+  const configured = Number(config?.maxReadableBytes);
+  if (Number.isSafeInteger(configured) && configured >= 0) return configured;
+  if (configured === Infinity) return 8 * 1024 * 1024;
+  return DEFAULT_HEAD_READ_LIMIT;
+}
+
+function listHeadCodeBlobs(root, config, policy) {
+  let treeOutput;
+  try {
+    treeOutput = git(root, ['ls-tree', '-r', '-l', '-z', 'HEAD'], { encoding: 'buffer' });
+  } catch (error) {
+    // unborn HEAD（尚未产生首个提交）或空 HEAD 安全返回空列表，其余 Git 错误向上传播。
+    if (isExplicitUnbornHeadError(error)) return [];
+    throw error;
+  }
+  const maxReadableBytes = resolveHeadMaxReadableBytes(config);
+  const blobs = [];
+  for (const row of splitNul(treeOutput)) {
+    const match = /^(100644|100755) blob ([0-9a-f]{40}|[0-9a-f]{64})\s+(\d+)\t([\s\S]+)$/u.exec(row);
+    if (!match) continue;
+    const oid = match[2];
+    const size = Number(match[3]);
+    const filePath = normalizePath(match[4]);
+    if (!Number.isSafeInteger(size) || size <= 0 || size > maxReadableBytes) continue;
+    if (!isCodeFile(filePath, config.codeExtensions)) continue;
+    if (!isDocAnchorManagedFile(filePath, policy)) continue;
+    blobs.push({ oid, size, filePath });
+  }
+  return blobs;
+}
+
+function readHeadBlobsBatch(root, entries, maxReadableBytes, onBlobContent) {
+  const uniqueOids = new Map();
+  for (const entry of entries) {
+    if (!uniqueOids.has(entry.oid)) uniqueOids.set(entry.oid, entry.size);
+  }
+  const requests = [...uniqueOids.entries()].map(([oid, size]) => ({ oid, size }));
+  for (let offset = 0; offset < requests.length;) {
+    const batch = [];
+    let batchBytes = 0;
+    while (offset < requests.length && batch.length < MAX_HEAD_BLOB_BATCH_COUNT) {
+      const next = requests[offset];
+      if (batch.length > 0 && batchBytes + next.size > MAX_HEAD_BLOB_BATCH_BYTES) break;
+      batch.push(next);
+      batchBytes += next.size;
+      offset += 1;
+    }
+    const output = execFileSync('git', ['-c', 'core.quotepath=false', 'cat-file', '--batch'], {
+      cwd: root,
+      input: Buffer.from(`${batch.map((item) => item.oid).join('\n')}\n`, 'utf8'),
+      encoding: null,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      maxBuffer: Math.max(1024 * 1024, batchBytes + batch.length * 128 + 4096),
+    });
+    if (!Buffer.isBuffer(output)) {
+      throw new Error('git cat-file --batch 未返回 Buffer。');
+    }
+    let cursor = 0;
+    for (const item of batch) {
+      const headerEnd = output.indexOf(10, cursor);
+      if (headerEnd < cursor || headerEnd - cursor > 128) {
+        throw new Error('git cat-file --batch 响应头无效。');
+      }
+      const headerLine = output.subarray(cursor, headerEnd).toString('utf8').replace(/\r$/, '');
+      const header = /^([0-9a-f]{40}|[0-9a-f]{64}) blob (0|[1-9][0-9]*)$/u.exec(headerLine);
+      if (!header || header[1] !== item.oid) {
+        throw new Error(`git cat-file --batch 返回非预期头信息：${headerLine}`);
+      }
+      const size = Number(header[2]);
+      if (!Number.isSafeInteger(size) || size < 0 || size > maxReadableBytes) {
+        throw new Error(`git cat-file --batch blob 大小越界：${headerLine}`);
+      }
+      const bodyStart = headerEnd + 1;
+      const bodyEnd = bodyStart + size;
+      if (bodyEnd >= output.length || output[bodyEnd] !== 10) {
+        throw new Error('git cat-file --batch 响应体长度与尾部换行不匹配。');
+      }
+      onBlobContent(item.oid, output.subarray(bodyStart, bodyEnd).toString('utf8'));
+      cursor = bodyEnd + 1;
+    }
+    if (cursor !== output.length) {
+      throw new Error('git cat-file --batch 存在未解析的尾部字节。');
+    }
+  }
+}
+
 function collectHeadAnchorKeySet(context) {
   if (!context.gitRepo) return new Set();
   const policy = getDocAnchorConfig(context.config);
   if (!policy.enabled) return new Set();
 
-  const trackedFiles = listTrackedFiles(context.root);
+  const maxReadableBytes = resolveHeadMaxReadableBytes(context.config);
+  const blobs = listHeadCodeBlobs(context.root, context.config, policy);
   const keys = new Set();
-  for (const file of trackedFiles) {
-    if (!isCodeFile(file, context.config.codeExtensions)) continue;
-    if (!isDocAnchorManagedFile(file, policy)) continue;
-    const content = readGitBlob(context.root, file);
-    if (!content) continue;
+  if (blobs.length === 0) return keys;
+
+  readHeadBlobsBatch(context.root, blobs, maxReadableBytes, (_oid, content) => {
+    if (!content) return;
     const parsed = extractCodeAnchors(content);
     for (const anchor of parsed.anchors || []) {
       keys.add(toItemKey(anchor.docId, anchor.itemId));
     }
-  }
+  });
   return keys;
 }
 
@@ -397,29 +488,17 @@ function collectWorkspaceAnchorKeySet(context) {
 
 function listTrackedFiles(root) {
   try {
-    const output = execFileSync('git', ['ls-files'], {
-      cwd: root,
-      encoding: 'utf8',
-    });
-    return output
-      .split(/\r?\n/)
+    const output = git(root, ['ls-files', '-z'], { encoding: 'buffer' });
+    return splitNul(output)
       .map((item) => normalizePath(item.trim()))
       .filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-function readGitBlob(root, filePath) {
-  const resolved = resolveHeadObjectPath(root, filePath);
-  try {
-    return execFileSync('git', ['show', `HEAD:${resolved}`], {
-      cwd: root,
-      encoding: 'utf8',
-      maxBuffer: 1024 * 1024 * 8,
-    });
-  } catch {
-    return '';
+  } catch (error) {
+    // 非 Git 仓优雅返回空集；真实 Git 错误（如 ENOBUFS/索引损坏）向上传播，避免静默误报回归。
+    const detail = `${Buffer.isBuffer(error?.stderr) ? error.stderr.toString('utf8') : String(error?.stderr || '')}\n${error?.message || ''}`;
+    if (/fatal:\s*not a git repository\b/i.test(detail)) {
+      return [];
+    }
+    throw error;
   }
 }
 

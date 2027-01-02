@@ -6,10 +6,14 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { canonicalizeTextBytes } = require('./Template/CanonicalHash.js');
+const { getCachedEngineSnapshot, setCachedEngineSnapshot } = require('./EngineSnapshotCache.js');
 
 const ENGINE_VERSION_CHANGED = 'E_ENGINE_VERSION_CHANGED';
 
 function buildEngineSnapshot(engineRoot, opts = {}) {
+  const cached = getCachedEngineSnapshot(engineRoot, opts);
+  if (cached) return cached;
+
   const root = path.resolve(engineRoot || '');
   const packagePath = path.join(root, 'package.json');
   const allowlistPath = path.join(root, 'Audit', 'Template', 'TemplateAllowlist.json');
@@ -18,6 +22,8 @@ function buildEngineSnapshot(engineRoot, opts = {}) {
   const manifest = allowlist && typeof allowlist === 'object' ? allowlist._integrity : null;
   const issues = [];
   const integrityFiles = {};
+  // 记录本次构建依赖的全部实体路径，供缓存做实时 stat 指纹校验。
+  const watchedPaths = [packagePath, allowlistPath];
 
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
     issues.push({
@@ -27,6 +33,7 @@ function buildEngineSnapshot(engineRoot, opts = {}) {
   } else {
     for (const [relPath, expectedHash] of Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))) {
       const absPath = path.join(root, relPath);
+      watchedPaths.push(absPath);
       if (!fs.existsSync(absPath)) {
         issues.push({
           id: 'engine-integrity-file-present',
@@ -68,7 +75,7 @@ function buildEngineSnapshot(engineRoot, opts = {}) {
     integrityFiles,
   };
 
-  return {
+  const snapshot = {
     engineVersion,
     engineMode,
     engineRoot: root,
@@ -81,6 +88,10 @@ function buildEngineSnapshot(engineRoot, opts = {}) {
     ok: issues.length === 0,
     issues,
   };
+  if (snapshot.ok) {
+    setCachedEngineSnapshot(engineRoot, opts, snapshot, watchedPaths);
+  }
+  return snapshot;
 }
 
 function buildEngineSnapshotChecks(snapshot) {

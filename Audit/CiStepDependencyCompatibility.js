@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { shouldSkipStepTrackingByDefault } = require('./CiScheduleHelpers.js');
 
 const SCHEMA = 'aiaudit-ci-step-deps-v1';
 const TRACKER_PATH = path.resolve(__dirname, 'CiStepDependencyTracker.js');
@@ -12,6 +13,7 @@ const TRACKER_PATH = path.resolve(__dirname, 'CiStepDependencyTracker.js');
 // CI runner 核心模块变更时，旧步骤的运行包装与判定逻辑本身已变，必须整体回退全仓比对。
 const CI_RUNNER_CORE_FILES = [
   'packages/aiaudit/Audit/CiCommand.js',
+  'packages/aiaudit/Audit/CiScheduleHelpers.js',
   'packages/aiaudit/Audit/CiRunState.js',
   'packages/aiaudit/Audit/CiStepDependencyCompatibility.js',
   'packages/aiaudit/Audit/CiStepDependencyTracker.js',
@@ -123,7 +125,19 @@ function buildTrackerNodeOptions(existingOptions) {
   return { nodeOptions: kept.join(' '), requireArg };
 }
 
+function shouldSkipStepTracking(step, env = process.env) {
+  const trackFlag = String(env?.AIAUDIT_CI_TRACK_DEPS ?? '').trim();
+  if (trackFlag === '0') return true;
+  if (isNpmCommand(step?.command)) return true;
+  if (isNodeCommand(step?.command) && (step?.args || []).some((arg) => ['-e', '--eval', '-p', '--print'].includes(arg))) {
+    return true;
+  }
+  if (trackFlag !== '1' && shouldSkipStepTrackingByDefault(step?.id)) return true;
+  return false;
+}
+
 function prepareStepTracking(logDir, stepIndex, step, { cwd, env = process.env, candidateExe, installedAiaudit } = {}) {
+  if (shouldSkipStepTracking(step, env)) return null;
   const depDir = path.join(logDir, 'step-deps', String(stepIndex + 1).padStart(3, '0'));
   fs.mkdirSync(depDir, { recursive: true });
   const repoRoot = fs.realpathSync.native(cwd || process.cwd());
@@ -951,6 +965,7 @@ module.exports = {
   SCHEMA,
   TRACKER_PATH,
   getTrackerSha256,
+  shouldSkipStepTracking,
   prepareStepTracking,
   finalizeStepDependencies,
   compareObservedStepInputs,

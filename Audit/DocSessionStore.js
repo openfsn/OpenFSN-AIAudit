@@ -7,7 +7,7 @@ const proofPublication = require('./DocProofPublication.js');
 const { bindLoadedSessionState, sameLoadedSessionState } = require('./DocSessionStateIdentity.js');
 const { resolveSafeDocWriteTarget } = require('./DocManagedBoundary.js');
 const { readStableDocTarget } = require('./DocMigrationOriginSource.js');
-const { renameSessionTempWithRetry } = require('./DocSessionRenameRetry.js');
+const retry = require('./DocSessionRenameRetry.js');
 const { DOC_OP_DIR, buildDocOperationProof, hashRawDocumentContent } = require('./DocOperationProof.js');
 const { executeDocBatchWriteTransaction } = require('./DocBatchWriteTransaction.js');
 const {
@@ -238,39 +238,31 @@ function writeJsonAtomically(absPath, payload) {
 function writeTextAtomically(absPath, text, options = {}) {
   fs.mkdirSync(path.dirname(absPath), { recursive: true });
   const tmp = `${absPath}.tmp-${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-  let fd;
-  let createdIdentity;
-  let installed = false;
+  let fd, createdIdentity, installed;
   try {
     fd = fs.openSync(tmp, 'wx', 0o600);
     fs.writeFileSync(fd, text, 'utf8');
     fs.fsyncSync(fd);
-    fs.closeSync(fd); fd = undefined;
-    const commitCheck = runSynchronousTransactionGuard(options.beforeCommit, { temporaryPath: tmp }, 'doc-transaction-dependency-conflict');
-    if (!commitCheck.ok) {
-      const error = new Error(commitCheck.code);
-      error.code = commitCheck.code;
-      error.causeCode = commitCheck.causeCode;
-      throw error;
-    }
+    fs.closeSync(fd); fd = null;
+    const guard = runSynchronousTransactionGuard(options.beforeCommit, { temporaryPath: tmp }, 'doc-transaction-dependency-conflict');
+    if (!guard.ok) throw Object.assign(new Error(guard.code), { code: guard.code, causeCode: guard.causeCode });
+    const win = process.platform === 'win32';
     if (options.create) {
       createdIdentity = captureFileIdentity(tmp);
       fs.linkSync(tmp, absPath);
       installed = true;
       fs.rmSync(tmp);
-    } else {
-      if (options.retryWindowsSessionSharing && process.platform === 'win32') renameSessionTempWithRetry(tmp, absPath, Buffer.from(text, 'utf8'), options.beforeRenameRetry);
-      else fs.renameSync(tmp, absPath);
-    }
-    return { ok: true, ...(installed ? { createdIdentity } : {}) };
+    } else if (options.retryWindowsSessionSharing && win) retry.renameSessionTempWithRetry(tmp, absPath, Buffer.from(text, 'utf8'), options.beforeRenameRetry);
+    else fs.renameSync(tmp, absPath);
+    return { ok: true, ...(installed && { createdIdentity }) };
   } catch (error) {
-    if (fd !== undefined) try { fs.closeSync(fd); } catch {}
+    if (fd != null) try { fs.closeSync(fd); } catch {}
     try { fs.rmSync(tmp, { force: true }); } catch {}
-    const code = error?.code === 'EEXIST' ? 'session-revision-conflict'
-      : error?.code === 'session-identity-conflict' ? error.code
-      : String(error?.code || '').startsWith('doc-transaction-') ? error.code
-        : 'session-write-failed';
-    return { ok: false, code, ...(options.sessionFsInfo && code === 'session-write-failed' ? sessionFsErrorDetails(error) : {}), ...(error?.causeCode ? { causeCode: error.causeCode } : {}), ...(installed ? { createdIdentity } : {}) };
+    if (error?.installed) installed = true;
+    const ec = error?.code;
+    const code = ec === 'EEXIST' ? 'session-revision-conflict' : ec === 'session-identity-conflict' ? ec
+      : /^doc-transaction-/.test(ec || '') ? ec : 'session-write-failed';
+    return { ok: false, code, ...(options.sessionFsInfo && code === 'session-write-failed' ? sessionFsErrorDetails(error) : {}), ...(error?.causeCode ? { causeCode: error.causeCode } : {}), ...(installed && { createdIdentity }) };
   }
 }
 

@@ -8,7 +8,8 @@ const { getDocumentGateConfig } = require('../DocumentGate/DocumentGateConfig.js
 const { readAcceptanceProof } = require('./AcceptanceProofStore.js');
 const { readCloseoutReceipt } = require('./AcceptanceCloseoutReceipt.js');
 const { readSafeRetirementBytes } = require('./AcceptanceRetirementReceipt.js');
-const { verifyAcceptanceProofFreshness, verifyAcceptanceProofAndCaptureDelta } = require('./AcceptanceProofFreshness.js');
+const { verifyAcceptanceProofsFreshness, verifyAcceptanceProofsAndCaptureDeltas } = require('./AcceptanceProofFreshness.js');
+const { withAcceptanceEvidenceDecodeScope } = require('./AcceptanceEvidenceDecodeScope.js');
 const { MAX_REACCEPTANCE_BATCH_BYTES } = require('./AcceptanceProofCapacity.js');
 
 const MAX_MEMBERS = 16;
@@ -82,12 +83,13 @@ async function prepareReacceptanceBatch(context, command, options, validateSelfA
     if (!inspected.ok || !inspected.receipts || inspected.rawHash !== plan.rawHash) {
       return failure('重新验收目标必须具有完整且 anchored 的受管 receipt 历史。', inspected.code);
     }
-    const identity = localIdentity(context);
+    const identity = options._sharedIdentity || localIdentity(context);
     if (!identity) return failure('无法核实重新验收批次当前 HEAD 或引擎身份。');
-    const configuration = lifecycle.captureAcceptanceConfigurationDependency(context);
+    const configuration = options._sharedConfiguration || lifecycle.captureAcceptanceConfigurationDependency(context);
     if (!configuration) return failure('重新验收批次必须绑定当前配置原始字节。');
     const seeds = [];
     const seedProofs = [];
+    const pendingSeeds = [];
     const commands = [];
     const records = [];
     const history = [];
@@ -103,15 +105,22 @@ async function prepareReacceptanceBatch(context, command, options, validateSelfA
       if (!seedCommand.scopeFiles?.includes(file) || seedCommand.scope !== proof.scope?.semanticId) {
         return failure('重新验收 seed 未绑定当前目标 Plan 或 scope。');
       }
-      const fresh = verifySeed(context, proof, seedCommand, options.projection);
-      if (!fresh.ok || proof.freshness.git?.head !== identity.head || proof.freshness.engineBuildId !== identity.engineBuildId) {
-        return failure('重新验收 seed 必须 passed、fresh 且与当前 HEAD/engine 完全一致。', fresh.code);
-      }
       seen.add(proof.commandId);
       commands.push(seedCommand);
       seedProofs.push({ command: seedCommand, proof });
+      pendingSeeds.push({ proofRef, rawHash: loaded.rawHash, proof, command: seedCommand });
       seeds.push({ proofRef, rawHash: loaded.rawHash, commandId: proof.commandId,
         commandSpecHash: proof.commandSpecHash, scope: seedCommand.scope, proofHash: proof.proofHash, records: [] });
+    }
+    if (pendingSeeds.length > 0 && !options._deferSeedVerification) {
+      const freshResults = verifySeedsBatch(context, pendingSeeds, options.projection);
+      for (let index = 0; index < pendingSeeds.length; index += 1) {
+        const { proof } = pendingSeeds[index];
+        const fresh = freshResults[index];
+        if (!fresh.ok || proof.freshness.git?.head !== identity.head || proof.freshness.engineBuildId !== identity.engineBuildId) {
+          return failure('重新验收 seed 必须 passed、fresh 且与当前 HEAD/engine 完全一致。', fresh.code);
+        }
+      }
     }
     const audits = [];
     for (const commandId of ids) {
@@ -156,8 +165,10 @@ async function prepareReacceptanceBatch(context, command, options, validateSelfA
     }
     const batch = { descriptor, planBytes: plan.bytes, records, history, commands, configuration, seedProofs,
       projection: options.projection, acceptanceItems };
-    const verified = verifyReacceptanceBatchDependencies(context, batch);
-    return verified.ok ? { ok: true, batch } : verified;
+    // 本函数同次调用中 seeds 刚刚完成验证（或由外层批处理合并验证），仅复核非 seed 的其余依赖避免重复扫描。
+    const verified = verifyReacceptanceBatchDependencies(context, batch, undefined, { skipSeedVerification: true, sharedIdentity: identity });
+    if (!verified.ok) return verified;
+    return options._deferSeedVerification ? { ok: true, batch, pendingSeeds } : { ok: true, batch };
   } catch { return failure('重新验收批次预检无法完成，拒绝执行。'); }
 }
 
@@ -176,50 +187,63 @@ function hasUncoveredCrossPlanPending(items, records, retiredRecordIds) {
   });
 }
 
-function verifyReacceptanceBatchDependencies(context, batch, gateConfig = getDocumentGateConfig(context.config)) {
-  try {
-    if (batch.crossCloseout) return verifyCrossCloseout(context, batch, gateConfig);
-    if (batch.descriptor.schemaVersion === 2) return verifyCrossPlanBatch(context, batch, gateConfig);
-    const descriptor = batch.descriptor;
-    const current = localIdentity(context);
-    const plan = readSafeRetirementBytes(context.root, descriptor.targetPlan);
-    const config = readSafeRetirementBytes(context.root, batch.configuration.ref);
-    if (!current || stable(current) !== stable({ head: descriptor.head, engineBuildId: descriptor.engineBuildId })
-      || !plan.ok || !plan.bytes.equals(batch.planBytes) || !config.ok || config.rawHash !== batch.configuration.rawHash) {
-      return failure('重新验收批次的 Plan、配置、HEAD 或引擎已漂移。');
-    }
-    const { resolveAcceptanceCommand } = require('./AcceptanceProofRunner.js');
-    for (const command of batch.commands) {
-      const currentCommand = resolveAcceptanceCommand({ repoRoot: context.root, gateConfig, commandId: command.commandId });
-      if (!currentCommand.ok || currentCommand.command.commandSpecHash !== command.commandSpecHash
-        || currentCommand.command.scope !== command.scope || !currentCommand.command.scopeFiles?.includes(descriptor.targetPlan)) {
-        return failure('重新验收成员当前 commandSpec/scope 已漂移。');
+function verifyReacceptanceBatchDependencies(context, batch, gateConfig = getDocumentGateConfig(context.config), runtimeScope = null) {
+  return withAcceptanceEvidenceDecodeScope(() => {
+    try {
+      if (batch.crossCloseout) return verifyCrossCloseout(context, batch, gateConfig, runtimeScope);
+      if (batch.descriptor.schemaVersion === 2) return verifyCrossPlanBatch(context, batch, gateConfig);
+      const descriptor = batch.descriptor;
+      const current = runtimeScope?.sharedIdentity || localIdentity(context);
+      const plan = readSafeRetirementBytes(context.root, descriptor.targetPlan);
+      const config = readSafeRetirementBytes(context.root, batch.configuration.ref);
+      if (!current || stable(current) !== stable({ head: descriptor.head, engineBuildId: descriptor.engineBuildId })
+        || !plan.ok || !plan.bytes.equals(batch.planBytes) || !config.ok || config.rawHash !== batch.configuration.rawHash) {
+        return failure('重新验收批次的 Plan、配置、HEAD 或引擎已漂移。');
       }
-    }
-    for (const seed of descriptor.seeds) {
-      const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: seed.proofRef });
-      if (!loaded.ok || loaded.rawHash !== seed.rawHash) return failure('重新验收 seed 原件已漂移。');
-      const resolution = resolveAcceptanceCommand({ repoRoot: context.root, gateConfig, commandId: seed.commandId });
-      const fresh = resolution.ok && verifySeed(context, loaded.proof, resolution.command, batch.projection);
-      if (!fresh?.ok || loaded.proof.freshness.git?.head !== descriptor.head
-        || loaded.proof.freshness.engineBuildId !== descriptor.engineBuildId) {
-        return failure('重新验收 seed 消费前的当前 freshness 已失效。', fresh?.code);
+      const { resolveAcceptanceCommand } = require('./AcceptanceProofRunner.js');
+      for (const command of batch.commands) {
+        const currentCommand = resolveAcceptanceCommand({ repoRoot: context.root, gateConfig, commandId: command.commandId });
+        if (!currentCommand.ok || currentCommand.command.commandSpecHash !== command.commandSpecHash
+          || currentCommand.command.scope !== command.scope || !currentCommand.command.scopeFiles?.includes(descriptor.targetPlan)) {
+          return failure('重新验收成员当前 commandSpec/scope 已漂移。');
+        }
       }
-    }
-    const { hasManagedRawChain } = require('../DocManagedRawChain.js');
-    const checkedChains = new Set();
-    for (const old of batch.history) {
-      const receipt = readCloseoutReceipt({ repoRoot: context.root, receiptRef: old.receiptRef });
-      const proof = readAcceptanceProof({ repoRoot: context.root, proofRef: old.proofRef });
-      if (!receipt.ok || receipt.rawHash !== old.receiptRawHash || !proof.ok || proof.rawHash !== old.proofRawHash
-        || (!checkedChains.has(old.planAfterHash)
-          && !hasManagedRawChain(context, descriptor.targetPlan, old.planAfterHash, descriptor.planRawHash, batch.acceptanceItems))) {
-        return failure('重新验收旧 receipt/proof 或受管 raw chain 已漂移。');
+      const pendingSeeds = [];
+      for (const seed of descriptor.seeds) {
+        const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: seed.proofRef });
+        if (!loaded.ok || loaded.rawHash !== seed.rawHash) return failure('重新验收 seed 原件已漂移。');
+        const resolution = resolveAcceptanceCommand({ repoRoot: context.root, gateConfig, commandId: seed.commandId });
+        if (!resolution.ok) return failure('重新验收 seed 消费前的当前 freshness 已失效。', resolution.code);
+        if (loaded.proof.freshness.git?.head !== descriptor.head
+          || loaded.proof.freshness.engineBuildId !== descriptor.engineBuildId) {
+          return failure('重新验收 seed 消费前的当前 freshness 已失效。');
+        }
+        if (!runtimeScope?.skipSeedVerification) {
+          pendingSeeds.push({ proof: loaded.proof, command: resolution.command });
+        }
       }
-      checkedChains.add(old.planAfterHash);
-    }
-    return { ok: true };
-  } catch { return failure('重新验收消费前依赖无法安全复核。'); }
+      if (runtimeScope?.collectSeedsInto) runtimeScope.collectSeedsInto.push(...pendingSeeds);
+      else if (pendingSeeds.length > 0) {
+        const freshResults = verifySeedsBatch(context, pendingSeeds, batch.projection);
+        for (const fresh of freshResults) {
+          if (!fresh?.ok) return failure('重新验收 seed 消费前的当前 freshness 已失效。', fresh?.code);
+        }
+      }
+      const { hasManagedRawChain } = require('../DocManagedRawChain.js');
+      const checkedChains = new Set();
+      for (const old of batch.history) {
+        const receipt = readCloseoutReceipt({ repoRoot: context.root, receiptRef: old.receiptRef });
+        const proof = readAcceptanceProof({ repoRoot: context.root, proofRef: old.proofRef });
+        if (!receipt.ok || receipt.rawHash !== old.receiptRawHash || !proof.ok || proof.rawHash !== old.proofRawHash
+          || (!checkedChains.has(old.planAfterHash)
+            && !hasManagedRawChain(context, descriptor.targetPlan, old.planAfterHash, descriptor.planRawHash, batch.acceptanceItems))) {
+          return failure('重新验收旧 receipt/proof 或受管 raw chain 已漂移。');
+        }
+        checkedChains.add(old.planAfterHash);
+      }
+      return { ok: true };
+    } catch { return failure('重新验收消费前依赖无法安全复核。'); }
+  });
 }
 
 async function validateReacceptanceCloseout(context, options) {
@@ -260,15 +284,38 @@ async function validateReacceptanceCloseout(context, options) {
 
 
 function verifySeed(context, proof, command, projection) {
-  if (!projection) return verifyAcceptanceProofFreshness({ proof, repoRoot: context.root,
-    engineRoot: context.engineRoot, entryFile: context.entryFile, resolvedCommand: command });
+  return verifySeedsBatch(context, [{ proof, command }], projection)[0];
+}
+
+function verifySeedsBatch(context, items, projection) {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  if (!projection) {
+    return verifyAcceptanceProofsFreshness(items.map(({ proof, command }) => ({
+      proof, repoRoot: context.root, engineRoot: context.engineRoot, entryFile: context.entryFile, resolvedCommand: command,
+    })));
+  }
   const lockRef = projection.lockCapability === undefined ? null
     : require('../DocManagedWriteLock.js').getOwnedDocumentLock(projection.lockCapability, context.root, projection.file);
-  if (projection.lockCapability !== undefined && !lockRef) return failure('跨 Plan 收口持锁能力无效。');
-  return verifyAcceptanceProofAndCaptureDelta({ proof, repoRoot: context.root, engineRoot: context.engineRoot,
-    entryFile: context.entryFile, command, allowedPath: projection.file,
+  if (projection.lockCapability !== undefined && !lockRef) return items.map(() => failure('跨 Plan 收口持锁能力无效。'));
+  return verifyAcceptanceProofsAndCaptureDeltas(items.map((item) => buildProjectionBridgeOption(context, item, projection, lockRef)));
+}
+
+function buildProjectionBridgeOption(context, { proof, command }, projection, precomputedLockRef = undefined) {
+  const lockRef = precomputedLockRef !== undefined ? precomputedLockRef
+    : (projection.lockCapability === undefined ? null
+      : require('../DocManagedWriteLock.js').getOwnedDocumentLock(projection.lockCapability, context.root, projection.file));
+  return {
+    proof,
+    repoRoot: context.root,
+    engineRoot: context.engineRoot,
+    entryFile: context.entryFile,
+    command,
+    allowedPath: projection.file,
     ...(lockRef ? { allowedPaths: [projection.file, lockRef], documentLockCapability: projection.lockCapability } : {}),
-    peerTargetPlans: projection.peers, expectedPeerProofRefs: projection.expectedPeerProofRefs });
+    peerTargetPlans: projection.peers,
+    expectedPeerProofRefs: projection.expectedPeerProofRefs,
+    verifyAllowedPlanBaseline: true,
+  };
 }
 
 function exactKeys(value, keys) {
@@ -304,13 +351,34 @@ function parseCrossPlanInput(input, commandId) {
 async function prepareCrossPlanBatch(context, command, input, validateSelfAudit) {
   const plans = parseCrossPlanInput(input, command.commandId);
   if (!plans) return failure('跨 Plan 批次 JSON、成员或边界无效。');
+  const sharedIdentity = localIdentity(context);
+  if (!sharedIdentity) return failure('无法核实重新验收批次当前 HEAD 或引擎身份。');
+  const sharedConfiguration = require('../DocUpdateReceiptLifecycle.js').captureAcceptanceConfigurationDependency(context);
+  if (!sharedConfiguration) return failure('重新验收批次必须绑定当前配置原始字节。');
   const parts = [];
+  const deferredSeeds = [];
+  const flushDeferredSeeds = () => {
+    if (!deferredSeeds.length) return null;
+    const freshResults = verifySeedsBatch(context, deferredSeeds);
+    for (let i = 0; i < deferredSeeds.length; i += 1) {
+      const { proof } = deferredSeeds[i];
+      const fresh = freshResults[i];
+      if (!fresh?.ok || proof.freshness.git?.head !== sharedIdentity.head || proof.freshness.engineBuildId !== sharedIdentity.engineBuildId) {
+        return failure('重新验收 seed 必须 passed、fresh 且与当前 HEAD/engine 完全一致。', fresh?.code);
+      }
+    }
+    return null;
+  };
   for (const plan of plans) {
     const result = await prepareReacceptanceBatch(context, command, { file: plan.file,
-      reacceptCommandIds: plan.auditCommandIds.join(','), proofRef: plan.seedProofRefs.join(','), requireCoveredPending: true }, validateSelfAudit);
-    if (!result.ok) return result;
+      reacceptCommandIds: plan.auditCommandIds.join(','), proofRef: plan.seedProofRefs.join(','), requireCoveredPending: true,
+      _deferSeedVerification: true, _sharedIdentity: sharedIdentity, _sharedConfiguration: sharedConfiguration }, validateSelfAudit);
+    if (!result.ok) return flushDeferredSeeds() || result;
     parts.push(result.batch);
+    deferredSeeds.push(...result.pendingSeeds);
   }
+  const seedFailure = flushDeferredSeeds();
+  if (seedFailure) return seedFailure;
   const canonicalRefs = parts.flatMap(part => part.descriptor.seeds.map(seed => seed.proofRef));
   if (new Set(canonicalRefs).size !== canonicalRefs.length) return failure('跨 Plan seed proof 归属重复。');
   const auditIds = new Set(plans[0].auditCommandIds);
@@ -331,11 +399,24 @@ async function prepareCrossPlanBatch(context, command, input, validateSelfAudit)
 
 function verifyCrossPlanBatch(context, batch, gateConfig) {
   if (!Array.isArray(batch.parts) || batch.parts.length !== batch.descriptor.plans.length) return failure('跨 Plan 批次内部状态无效。');
+  const sharedIdentity = localIdentity(context);
+  const collectedSeeds = [];
+  const flushSeeds = () => {
+    if (!collectedSeeds.length) return null;
+    const freshResults = verifySeedsBatch(context, collectedSeeds);
+    for (const fresh of freshResults) {
+      if (!fresh?.ok) return failure('重新验收 seed 消费前的当前 freshness 已失效。', fresh?.code);
+    }
+    return null;
+  };
   for (const part of batch.parts) {
-    const checked = verifyReacceptanceBatchDependencies(context, part, gateConfig);
-    if (!checked.ok) return checked;
+    const checked = verifyReacceptanceBatchDependencies(context, part, gateConfig, {
+      collectSeedsInto: collectedSeeds,
+      sharedIdentity,
+    });
+    if (!checked.ok) return flushSeeds() || checked;
   }
-  return { ok: true };
+  return flushSeeds() || { ok: true };
 }
 
 async function validateCrossPlanCloseout(context, options, descriptor, bound) {
@@ -362,102 +443,160 @@ async function validateCrossPlanCloseout(context, options, descriptor, bound) {
     const command = resolveCommand(context, ids[0]);
     if (!command.ok) return failure('跨 Plan audit 命令已变化。');
     const prepared = await prepareReacceptanceBatch(context, command.command, { file: options.file,
-      reacceptCommandIds: ids.join(','), proofRef: seedRefs.join(','), projection, requireCoveredPending: true });
+      reacceptCommandIds: ids.join(','), proofRef: seedRefs.join(','), projection, requireCoveredPending: true,
+      _deferSeedVerification: true });
     if (!prepared.ok) return prepared;
     const actual = prepared.batch.descriptor;
     if (stable({ file: actual.targetPlan, planRawHash: actual.planRawHash, seeds: actual.seeds, audits: actual.audits }) !== stable(target)
       || stable({ head: actual.head, engineBuildId: actual.engineBuildId, configuration: actual.configuration })
         !== stable({ head: descriptor.head, engineBuildId: descriptor.engineBuildId, configuration: descriptor.configuration })) return failure('跨 Plan 当前目标与批次证据不匹配。');
-    for (const plan of descriptor.plans) {
-      for (const seed of plan.seeds) {
-        const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: seed.proofRef });
-        if (!loaded.ok || loaded.rawHash !== seed.rawHash || loaded.proof.proofHash !== seed.proofHash) return failure('跨 Plan seed 原件已漂移。');
-      }
-      for (const member of [...plan.seeds, ...plan.audits]) for (const old of member.records) {
-        const receipt = readCloseoutReceipt({ repoRoot: context.root, receiptRef: old.receiptRef });
-        const proof = readAcceptanceProof({ repoRoot: context.root, proofRef: old.proofRef });
-        if (!receipt.ok || receipt.rawHash !== old.receiptRawHash || !proof.ok || proof.rawHash !== old.proofRawHash
-          || receipt.receipt.targetPlan !== plan.file) return failure('跨 Plan 旧证据原件或 owner 已漂移。');
-      }
-    }
-    const witness = bound[0];
-    const checked = verifySeed(context, witness.proof, resolveCommand(context, witness.proof.commandId).command, projection);
-    if (!checked.ok) return checked;
-    const batch = { crossCloseout: true, descriptor, targetBatch: prepared.batch, projection,
-      auditProofRefs: auditRefs };
-    const verified = verifyCrossCloseout(context, batch);
-    return verified.ok ? { ok: true, batch } : verified;
-  } catch { return failure('跨 Plan 收口验证无法完成。'); }
-}
-
-
-function verifyCrossCloseout(context, batch, gateConfig = getDocumentGateConfig(context.config)) {
-  try {
-    const target = verifyReacceptanceBatchDependencies(context, batch.targetBatch, gateConfig);
-    if (!target.ok) return target;
-    const descriptor = batch.descriptor;
-    const identity = localIdentity(context);
-    if (!identity || identity.head !== descriptor.head || identity.engineBuildId !== descriptor.engineBuildId) return failure('跨 Plan 收口身份已漂移。');
-    for (const plan of descriptor.plans) {
-      for (const member of [...plan.seeds, ...plan.audits]) {
-        const resolved = resolveCommand(context, member.commandId);
-        if (!resolved.ok || resolved.command.commandSpecHash !== member.commandSpecHash
-          || resolved.command.scope !== member.scope || !resolved.command.scopeFiles?.includes(plan.file)) return failure('跨 Plan 成员规格或 scope 已漂移。');
-        for (const old of member.records) {
+    return withAcceptanceEvidenceDecodeScope(() => {
+      for (const plan of descriptor.plans) {
+        for (const seed of plan.seeds) {
+          const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: seed.proofRef });
+          if (!loaded.ok || loaded.rawHash !== seed.rawHash || loaded.proof.proofHash !== seed.proofHash) return failure('跨 Plan seed 原件已漂移。');
+        }
+        for (const member of [...plan.seeds, ...plan.audits]) for (const old of member.records) {
           const receipt = readCloseoutReceipt({ repoRoot: context.root, receiptRef: old.receiptRef });
           const proof = readAcceptanceProof({ repoRoot: context.root, proofRef: old.proofRef });
           if (!receipt.ok || receipt.rawHash !== old.receiptRawHash || !proof.ok || proof.rawHash !== old.proofRawHash
             || receipt.receipt.targetPlan !== plan.file) return failure('跨 Plan 旧证据原件或 owner 已漂移。');
         }
       }
-      for (const seed of plan.seeds) {
+      const batch = { crossCloseout: true, descriptor, targetBatch: prepared.batch, projection,
+        auditProofRefs: auditRefs };
+      // validateCrossPlanCloseout 中紧接着由 verifyCrossCloseout 统一批量核验 target 与全部跨 Plan seeds，跳过重复预检。
+      const verified = verifyCrossCloseout(context, batch);
+      return verified.ok ? { ok: true, batch } : verified;
+    });
+  } catch { return failure('跨 Plan 收口验证无法完成。'); }
+}
+
+
+function verifyCrossCloseout(context, batch, gateConfig = getDocumentGateConfig(context.config), runtimeScope = null) {
+  return withAcceptanceEvidenceDecodeScope(() => {
+    try {
+      // targetBatch 的非 seed 基线优先校验；其全部 seeds 与全批其他 seeds/audit proof 在本次同步校验内统一去重批量核验。
+      const target = verifyReacceptanceBatchDependencies(context, batch.targetBatch, gateConfig, { skipSeedVerification: true });
+      if (!target.ok) return target;
+      const descriptor = batch.descriptor;
+      const identity = localIdentity(context);
+      if (!identity || identity.head !== descriptor.head || identity.engineBuildId !== descriptor.engineBuildId) return failure('跨 Plan 收口身份已漂移。');
+
+      const orderedChecks = [];
+      for (const seed of batch.targetBatch.descriptor.seeds) {
         const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: seed.proofRef });
-        if (!loaded.ok || loaded.rawHash !== seed.rawHash || loaded.proof.proofHash !== seed.proofHash
-          || loaded.proof.commandId !== seed.commandId || loaded.proof.commandSpecHash !== seed.commandSpecHash
-          || loaded.proof.scope?.semanticId !== seed.scope || loaded.proof.freshness?.git?.head !== descriptor.head
-          || loaded.proof.freshness?.engineBuildId !== descriptor.engineBuildId) return failure('跨 Plan seed 原件或身份已漂移。');
+        if (!loaded.ok || loaded.rawHash !== seed.rawHash) return failure('重新验收 seed 原件已漂移。');
         const resolution = resolveCommand(context, seed.commandId);
-        if (!resolution.ok) return failure('跨 Plan seed 命令已变化。');
-        const fresh = verifySeed(context, loaded.proof, resolution.command, batch.projection);
-        if (!fresh.ok) return fresh;
+        if (!resolution.ok || loaded.proof.freshness.git?.head !== batch.targetBatch.descriptor.head
+          || loaded.proof.freshness.engineBuildId !== batch.targetBatch.descriptor.engineBuildId) {
+          return failure('重新验收 seed 消费前的当前 freshness 已失效。', resolution.code);
+        }
+        orderedChecks.push({
+          key: JSON.stringify([seed.proofRef, loaded.rawHash, resolution.command.commandSpecHash]),
+          proof: loaded.proof,
+          command: resolution.command,
+          wrapFailure: (res) => failure('重新验收 seed 消费前的当前 freshness 已失效。', res?.code),
+        });
       }
-    }
-    for (const ref of batch.auditProofRefs) {
-      const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: ref });
-      const resolution = loaded.ok && resolveCommand(context, loaded.proof.commandId);
-      if (!loaded.ok || !resolution?.ok || stable(loaded.proof.reacceptanceBatch) !== stable(descriptor)) return failure('跨 Plan audit proof 已漂移。');
-      const verified = verifySeed(context, loaded.proof, resolution.command, batch.projection);
-      if (!verified.ok) return verified;
-    }
-    return { ok: true };
-  } catch { return failure('跨 Plan 收口消费前依赖无法安全复核。'); }
+
+      for (const plan of descriptor.plans) {
+        for (const member of [...plan.seeds, ...plan.audits]) {
+          const resolved = resolveCommand(context, member.commandId);
+          if (!resolved.ok || resolved.command.commandSpecHash !== member.commandSpecHash
+            || resolved.command.scope !== member.scope || !resolved.command.scopeFiles?.includes(plan.file)) return failure('跨 Plan 成员规格或 scope 已漂移。');
+          for (const old of member.records) {
+            const receipt = readCloseoutReceipt({ repoRoot: context.root, receiptRef: old.receiptRef });
+            const proof = readAcceptanceProof({ repoRoot: context.root, proofRef: old.proofRef });
+            if (!receipt.ok || receipt.rawHash !== old.receiptRawHash || !proof.ok || proof.rawHash !== old.proofRawHash
+              || receipt.receipt.targetPlan !== plan.file) return failure('跨 Plan 旧证据原件或 owner 已漂移。');
+          }
+        }
+        for (const seed of plan.seeds) {
+          const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: seed.proofRef });
+          if (!loaded.ok || loaded.rawHash !== seed.rawHash || loaded.proof.proofHash !== seed.proofHash
+            || loaded.proof.commandId !== seed.commandId || loaded.proof.commandSpecHash !== seed.commandSpecHash
+            || loaded.proof.scope?.semanticId !== seed.scope || loaded.proof.freshness?.git?.head !== descriptor.head
+            || loaded.proof.freshness?.engineBuildId !== descriptor.engineBuildId) return failure('跨 Plan seed 原件或身份已漂移。');
+          const resolution = resolveCommand(context, seed.commandId);
+          if (!resolution.ok) return failure('跨 Plan seed 命令已变化。');
+          orderedChecks.push({
+            key: JSON.stringify([seed.proofRef, loaded.rawHash, resolution.command.commandSpecHash]),
+            proof: loaded.proof,
+            command: resolution.command,
+          });
+        }
+      }
+
+      for (const ref of batch.auditProofRefs) {
+        const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: ref });
+        const resolution = loaded.ok && resolveCommand(context, loaded.proof.commandId);
+        if (!loaded.ok || !resolution?.ok || stable(loaded.proof.reacceptanceBatch) !== stable(descriptor)) return failure('跨 Plan audit proof 已漂移。');
+        orderedChecks.push({
+          key: JSON.stringify([ref, loaded.rawHash, resolution.command.commandSpecHash]),
+          proof: loaded.proof,
+          command: resolution.command,
+          auditRef: ref,
+          auditRawHash: loaded.rawHash,
+        });
+      }
+
+      const uniqueItems = [];
+      const resultByKey = new Map();
+      for (const check of orderedChecks) {
+        if (resultByKey.has(check.key)) continue;
+        if (runtimeScope?.verifiedSeeds?.has(check.key)) {
+          resultByKey.set(check.key, runtimeScope.verifiedSeeds.get(check.key));
+          continue;
+        }
+        resultByKey.set(check.key, null);
+        uniqueItems.push(check);
+      }
+      if (uniqueItems.length > 0) {
+        const batchResults = verifySeedsBatch(context, uniqueItems, batch.projection);
+        for (let index = 0; index < uniqueItems.length; index += 1) {
+          resultByKey.set(uniqueItems[index].key, batchResults[index]);
+        }
+      }
+
+      for (const check of orderedChecks) {
+        const result = resultByKey.get(check.key);
+        if (!result?.ok) return check.wrapFailure ? check.wrapFailure(result) : result;
+        if (check.auditRef && runtimeScope?.auditSnapshots) {
+          runtimeScope.auditSnapshots.set(check.auditRef, { rawHash: check.auditRawHash, projected: result });
+        }
+      }
+      return { ok: true };
+    } catch { return failure('跨 Plan 收口消费前依赖无法安全复核。'); }
+  });
 }
 
 function captureReacceptanceTransactionDependencies(context, batch) {
-  try {
-    if (!batch?.crossCloseout) return failure('事务依赖只能绑定跨 Plan 收口批次。');
-    const verified = verifyCrossCloseout(context, batch);
-    if (!verified.ok) return verified;
-    const rawRefs = []; const commandIds = new Set();
-    for (const plan of batch.descriptor.plans) {
-      for (const member of [...plan.seeds, ...plan.audits]) {
-        commandIds.add(member.commandId);
-        for (const old of member.records) {
-          rawRefs.push({ ref: old.receiptRef, rawHash: old.receiptRawHash }, { ref: old.proofRef, rawHash: old.proofRawHash });
+  return withAcceptanceEvidenceDecodeScope(() => {
+    try {
+      if (!batch?.crossCloseout) return failure('事务依赖只能绑定跨 Plan 收口批次。');
+      const runtimeScope = { auditSnapshots: new Map() };
+      const verified = verifyCrossCloseout(context, batch, undefined, runtimeScope);
+      if (!verified.ok) return verified;
+      const rawRefs = []; const commandIds = new Set();
+      for (const plan of batch.descriptor.plans) {
+        for (const member of [...plan.seeds, ...plan.audits]) {
+          commandIds.add(member.commandId);
+          for (const old of member.records) {
+            rawRefs.push({ ref: old.receiptRef, rawHash: old.receiptRawHash }, { ref: old.proofRef, rawHash: old.proofRawHash });
+          }
         }
+        for (const seed of plan.seeds) rawRefs.push({ ref: seed.proofRef, rawHash: seed.rawHash });
       }
-      for (const seed of plan.seeds) rawRefs.push({ ref: seed.proofRef, rawHash: seed.rawHash });
-    }
-    for (const ref of batch.auditProofRefs) {
-      const loaded = readAcceptanceProof({ repoRoot: context.root, proofRef: ref });
-      const resolution = loaded.ok && resolveCommand(context, loaded.proof.commandId);
-      if (!loaded.ok || !resolution?.ok) return failure('事务无法绑定 audit proof 原件。');
-      const projected = verifySeed(context, loaded.proof, resolution.command, batch.projection);
-      if (!projected.ok || !Array.isArray(projected.snapshot?.peerSources)) return failure('事务无法绑定已验证的 peer 原始证据。');
-      rawRefs.push({ ref, rawHash: loaded.rawHash }, ...projected.snapshot.peerSources);
-    }
-    return { ok: true, rawRefs, commandIds: [...commandIds], configuration: batch.targetBatch.configuration };
-  } catch { return failure('跨 Plan 事务依赖无法安全绑定。'); }
+      for (const ref of batch.auditProofRefs) {
+        const entry = runtimeScope.auditSnapshots.get(ref);
+        const projected = entry?.projected;
+        if (!entry || !projected?.ok || !Array.isArray(projected.snapshot?.peerSources)) return failure('事务无法绑定已验证的 peer 原始证据。');
+        rawRefs.push({ ref, rawHash: entry.rawHash }, ...projected.snapshot.peerSources);
+      }
+      return { ok: true, rawRefs, commandIds: [...commandIds], configuration: batch.targetBatch.configuration };
+    } catch { return failure('跨 Plan 事务依赖无法安全绑定。'); }
+  });
 }
 
 module.exports = { prepareReacceptanceBatch, verifyReacceptanceBatchDependencies, validateReacceptanceCloseout,

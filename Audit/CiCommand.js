@@ -18,74 +18,38 @@ const {
   normalizeOnlyStepsOption,
 } = require('./CiStepDependencyCompatibility.js');
 const { selectAcceptanceMatrices } = require('./CiAcceptanceMatrices.js');
+const {
+  resolveDefaultCiJobs,
+  normalizeCiJobs,
+  PARALLEL_STEP_GROUPS,
+  orderExecutionWindowLpt,
+} = require('./CiScheduleHelpers.js');
 
 const MAX_BUFFER = 256 * 1024 * 1024;
 const DEFAULT_TAIL_LINES = 20;
-const DEFAULT_CI_JOBS = 4;
 const CI_CANDIDATE_EXE_ENV = 'AIAUDIT_CI_PKG_BIN_CANDIDATE';
 const CI_TEMP_ROOT_ENV = 'AIAUDIT_CI_TEMP_ROOT';
 
-const PARALLEL_GROUP_ENTRIES = {
-  'bootstrap-fixture': ['CheckHostBootstrap', 'CheckSkillDescriptions', 'CheckConfigUpgradeAdvisory', 'CheckProjectPromptBootstrap'],
-  'cli-readonly-fixture': [
-    'CheckCliUsability', 'CheckCliHelpSurface', 'CheckSecurityStagedSecretsCommand', 'CheckSystemIntegrityDoctor',
-    'CheckSkillDoctorDiagnostics', 'CheckHierarchyCommand', 'CheckHierarchyCatalogPayload', 'CheckHierarchyPerformanceBudget',
-  ],
-  'cli-governance-fixture': ['CheckCliProductization', 'CheckPureGovernanceCommitGate', 'CheckAuditAllFlag', 'CheckOnlyEmptyFails'],
-  'integration-scenarios': [
-    'RunScenarios-document-gate', 'RunScenarios-cochange', 'RunScenarios-document-naming',
-    'RunScenarios-document-meta', 'RunScenarios-source-file-naming', 'RunScenarios-misc',
-  ],
-  'doc-tooling': [
-    'CheckManagedDocumentRegistry', 'CheckDocListLowNoise', 'CheckDocShowSectionPaging', 'CheckDocSearchCommand',
-    'CheckDocDiagnoseCommand', 'CheckDocToolingTokenBudget', 'CheckDocToolingQuality', 'CheckDocReadArchive',
-    'CheckDocAgentCompactBudget',
-  ],
-  'doc-command-fixture': [
-    'CheckEngineSnapshotStability', 'CheckDocCommandParsing', 'CheckDocCommandProfile', 'CheckDocCommandPlan',
-    'CheckDocCloseoutCommand', 'CheckDocCloseoutIncremental', 'CheckDocCloseoutTestedRename', 'CheckDocCloseoutRenameCaseReplacement',
-    'CheckStagedCaseReplacement', 'CheckDocCloseoutFreshnessReplaceStale', 'CheckDocCloseoutTrustedProofCore',
-    'CheckDocCloseoutTrustedProofReceipt', 'CheckDocCloseoutTrustedProofLock', 'CheckDocCloseEvidence', 'CheckDocCloseGateHook',
-    'CheckDocWorkflowDefaults', 'CheckDocWorkflowUpgrade', 'CheckDocCreateGuidance', 'CheckDocCreateFastSummary',
-    'CheckDocCreateAllTemplatesCommand', 'CheckDocOpProofPruning', 'CheckDocUpdateBodyActions', 'CheckDocUpdateStructuredActions',
-    'CheckDocUpdateAcceptanceActions', 'CheckDocLogicalUpdate', 'CheckDocLogicalCreate', 'CheckDocLogicalInputBudget',
-    'CheckDocLogicalTransaction', 'CheckDocLogicalRecovery', 'CheckDocLogicalConcurrency', 'CheckDocLogicalProofCompatibility',
-    'CheckDocLogicalProofTampering', 'CheckDocSplitSectionCommand', 'CheckDocUpdateGuidancePreserved', 'CheckDocUpdateProjectPrompt',
-    'CheckDocBatchAnswersResume', 'CheckDocSessionProtocol', 'CheckDocManagedBoundary', 'CheckDocTransactionRecovery',
-    'CheckDocSessionAtomicCas', 'CheckDocTransactionRollbackSafety', 'CheckDocTransactionJournalSafety',
-    'CheckDocGenericTemplateTypeBinding', 'CheckDocSplitSearchHelpContract', 'CheckAcceptanceProofRunner',
-    'CheckAcceptanceDocDiagnoseValidity', 'CheckAcceptanceProofCli', 'CheckAcceptanceReacceptanceBatch',
-    'CheckAcceptanceMultiPlanReacceptance-ci-core', 'CheckAcceptanceMultiPlanReacceptance-compatibility-only',
-    'CheckAcceptanceMultiPlanReacceptance-cross-plan-only', 'CheckAcceptanceMultiPlanReacceptance-mixed-audit-only',
-    'CheckAcceptanceCodeDoneReacceptance', 'CheckAcceptanceConfigDoneReacceptance', 'CheckAcceptanceConfigDoneRejections',
-    'CheckAcceptanceCodeDonePeerIsolation', 'CheckAcceptanceFailureDiagnostics', 'CheckAcceptanceProofFreshness',
-  ],
-  'host-governance-fixture': [
-    'CheckUnifiedEventSchema', 'CheckUnifiedEventStore', 'CheckCommandTelemetry', 'CheckDiagnosticsTokenOutput',
-    'CheckDiagnosticsQuery', 'CheckDiagnosticsStats', 'CheckEventLogSafety', 'CheckLegacyEventLogRemoval',
-    'CheckSourceCodeSizeGovernance', 'CheckConfigGovernanceTruthSource', 'CheckConfigGovernanceHostMode',
-    'CheckManagedPackages', 'CheckConfigExplainSources',
-  ],
-  'report-fixture': [
-    'CheckReportOutputEfficiency', 'CheckDocPreviewOutputEfficiency', 'CheckRefreshProofRetention', 'CheckDocCloseDocOpProofDiagnostic',
-    'CheckCliReportSemantics', 'CheckAdvisoryContextOutput', 'CheckStrictPreset', 'CheckHooksPathTakeover',
-  ],
-  'final-package-fixture': [
-    'CheckDocumentNamingRenameSeq', 'CheckTemplateMissingHint', 'CheckHostCustomTemplateLoading',
-    'CheckEncodingValidity', 'CheckDocAnchorCrossPlan', 'CheckDoneEvidenceGate', 'verify:pkg-bin',
-  ],
-};
-const PARALLEL_STEP_GROUPS = new Map(
-  Object.entries(PARALLEL_GROUP_ENTRIES).flatMap(([group, ids]) => ids.map((id) => [id, group])),
-);
-
 const t = (file) => `node Tests/AuditIntegration/${file}`;
+// 按串行门禁与连续并发池组织步骤，避免孤立串行步撕裂并发窗口。
 const CI_COMMAND_LINES = [
+  // 一、前置只读门禁与共享主仓写/读串行步
   'npm run test:immutable-rules',
   t('CheckAuditRulesNoProcessExit.mjs'),
+  t('CheckCiQuietOutput.mjs'),
+  'npm run test:template-diff -- --all',
+  'npm run test:template-contract',
+  'npm run test:security-attacks',
+  'npm run test:trust-loop',
+  t('CheckCliVerifyCommand.mjs'),
+  'npm run audit',
+  'npm run check:p4-git-imports',
+  'npm run verify:trust-loop:latest',
+  t('CheckProtectedRuntimeStatDrift.mjs'),
   t('AcceptanceRunnerSafeArgs.mjs'),
   t('CheckEnforcementBaselineDoc.mjs'),
-  t('CheckCiQuietOutput.mjs'),
+
+  // 二、bootstrap-fixture 连续并发池
   t('CheckIntegrityCanonicalHashing.mjs'),
   t('CheckAuditRootResolver.mjs'),
   t('CheckGitErrorAndPathContracts.mjs'),
@@ -93,35 +57,26 @@ const CI_COMMAND_LINES = [
   t('CheckSkillDescriptions.mjs'),
   t('CheckConfigUpgradeAdvisory.mjs'),
   t('CheckProjectPromptBootstrap.mjs'),
-  'npm run test:template-diff -- --all',
-  'npm run test:template-contract',
   t('CheckTemplateSemanticDiffPromote.mjs'),
   t('CheckSystemTemplatesCommonIsolation.mjs'),
   t('CheckTemplateContractSpecSnippet.mjs'),
   t('CheckTemplateContractArchitectureSnippet.mjs'),
-  t('CheckDocumentTemplateQuality.mjs'),
-  t('CheckPlanAcceptanceDescending.mjs'),
-  t('CheckPlanReadinessAndStateIndexes.mjs'),
-  t('CheckDocCloseoutBatchProof.mjs'),
-  t('CheckParentLeadBudget.mjs'),
-  t('CheckDiagnosticFixHints.mjs'),
-  t('CheckAuditQuietOutput.mjs'),
+
+  // 三、integration-scenarios 连续并发池
   t('RunScenarios.mjs --group document-gate --jobs 2'),
   t('RunScenarios.mjs --group cochange --jobs 2'),
   t('RunScenarios.mjs --group document-naming --jobs 2'),
   t('RunScenarios.mjs --group document-meta --jobs 2'),
   t('RunScenarios.mjs --group source-file-naming --jobs 2'),
   t('RunScenarios.mjs --group misc --jobs 2'),
-  'npm run test:security-attacks',
+
+  // 四、security-sandbox-fixture 独立临时目录安全沙箱并发池
+  t('CheckPreCommitChangedSetAudit.mjs'),
   t('CheckRandomnessSecurity.mjs'),
   t('CheckScopedDynamicCodeException.mjs'),
   t('CheckDangerousShellRawApproval.mjs'),
-  'npm run test:trust-loop',
-  t('CheckCliVerifyCommand.mjs'),
-  t('CheckPreCommitChangedSetAudit.mjs'),
-  'npm run audit',
-  'npm run check:p4-git-imports',
-  'npm run verify:trust-loop:latest',
+
+  // 五、cli-readonly-fixture 连续并发池
   t('CheckCliUsability.mjs'),
   t('CheckCliHelpSurface.mjs'),
   t('CheckSecurityStagedSecretsCommand.mjs'),
@@ -132,10 +87,29 @@ const CI_COMMAND_LINES = [
   t('CheckHierarchyPerformanceBudget.mjs'),
   t('CheckCliProductization.mjs'),
   t('CheckPureGovernanceCommitGate.mjs'),
-  t('CheckProtectedRuntimeStatDrift.mjs'),
   t('CheckAuditAllFlag.mjs'),
   t('CheckOnlyEmptyFails.mjs'),
+
+  // 六、doc-tooling 连续并发池
+  t('CheckDocumentTemplateQuality.mjs'),
+  t('CheckPlanAcceptanceDescending.mjs'),
+  t('CheckPlanReadinessAndStateIndexes.mjs'),
+  t('CheckParentLeadBudget.mjs'),
+  t('CheckDiagnosticFixHints.mjs'),
+  t('CheckAuditQuietOutput.mjs'),
   t('CheckNewManagedDocRequired.mjs'),
+  t('CheckManagedDocumentRegistry.mjs'),
+  t('CheckDocListLowNoise.mjs'),
+  t('CheckDocShowSectionPaging.mjs'),
+  t('CheckDocSearchCommand.mjs'),
+  t('CheckDocDiagnoseCommand.mjs'),
+  t('CheckDocToolingTokenBudget.mjs'),
+  t('CheckDocToolingQuality.mjs'),
+  t('CheckDocReadArchive.mjs'),
+  t('CheckDocAgentCompactBudget.mjs'),
+
+  // 七、doc-command-fixture 统一沙箱并发池（含受管文档/验收/生命周期/迁移/映射/性能回归）
+  t('CheckEngineSnapshotStability.mjs'),
   t('CheckDocCommandParsing.mjs'),
   t('CheckDocCommandProfile.mjs'),
   t('CheckDocCommandPlan.mjs'),
@@ -150,9 +124,9 @@ const CI_COMMAND_LINES = [
   t('CheckDocCloseoutTrustedProofLock.mjs'),
   t('CheckDocCloseEvidence.mjs'),
   t('CheckDocCloseGateHook.mjs'),
+  t('CheckDocCloseoutBatchProof.mjs'),
   t('CheckDocWorkflowDefaults.mjs'),
   t('CheckDocWorkflowUpgrade.mjs'),
-  t('CheckEngineSnapshotStability.mjs'),
   t('CheckDocCreateGuidance.mjs'),
   t('CheckDocCreateFastSummary.mjs'),
   t('CheckDocCreateAllTemplatesCommand.mjs'),
@@ -207,60 +181,18 @@ const CI_COMMAND_LINES = [
   t('CheckDocAdoptHistoryCommand.mjs'),
   t('CheckNodeTestEvidenceConcurrency.mjs'),
   t('CheckCloseoutReceiptApiSurface.mjs'),
-  t('CheckUnifiedEventSchema.mjs'),
-  t('CheckUnifiedEventStore.mjs'),
-  t('CheckCommandTelemetry.mjs'),
-  t('CheckCliLightweightTelemetry.mjs'),
-  t('CheckDiagnosticsTokenOutput.mjs'),
-  t('CheckDiagnosticsQuery.mjs'),
-  t('CheckDiagnosticsStats.mjs'),
-  t('CheckEventLogSafety.mjs'),
-  t('CheckLegacyEventLogRemoval.mjs'),
-  t('CheckManagedDocumentRegistry.mjs'),
-  t('CheckDocListLowNoise.mjs'),
-  t('CheckDocShowSectionPaging.mjs'),
-  t('CheckDocSearchCommand.mjs'),
-  t('CheckDocDiagnoseCommand.mjs'),
-  t('CheckDocToolingTokenBudget.mjs'),
-  t('CheckDocToolingQuality.mjs'),
-  t('CheckDocReadArchive.mjs'),
-  t('CheckDocAgentCompactBudget.mjs'),
   t('CheckDocWriteProofGate.mjs'),
   t('CheckDocWorkflowFeedbackFixes.mjs'),
-  t('CheckReportOutputEfficiency.mjs'),
-  t('CheckDocPreviewOutputEfficiency.mjs'),
-  t('CheckRefreshProofRetention.mjs'),
-  t('CheckDocCloseDocOpProofDiagnostic.mjs'),
-  t('CheckCliReportSemantics.mjs'),
-  t('CheckAdvisoryContextOutput.mjs'),
-  t('CheckStrictPreset.mjs'),
-  t('CheckHooksPathTakeover.mjs'),
-  t('CheckGateCommandDiagnosability.mjs'),
-  t('CheckGenesisBootstrap.mjs'),
-  t('CheckSourceCodeSizeGovernance.mjs'),
-  t('CheckMarkdownRawByteCapacity.mjs'),
-  t('CheckConfigGovernanceTruthSource.mjs'),
-  t('CheckConfigGovernanceHostMode.mjs'),
-  t('CheckManagedPackages.mjs'),
-  t('CheckConfigExplainSources.mjs'),
-  t('CheckParseShellLine.mjs'),
-  t('CheckDocumentTypeTaxonomy.mjs'),
-  t('CheckDocumentNamingRenameSeq.mjs'),
-  t('CheckTemplateMissingHint.mjs'),
-  t('CheckHostCustomTemplateLoading.mjs'),
-  t('CheckEncodingValidity.mjs'),
-  t('CheckDocAnchorCrossPlan.mjs'),
-  t('CheckDoneEvidenceGate.mjs'),
-  'npm run verify:pkg-bin',
   t('CheckDocUpdateContentCli.mjs'),
   t('CheckDocStageCloseoutIgnoredDocOp.mjs'),
   t('CheckDocCommandTelemetryNames.mjs'),
   t('CheckDocUpdateMetadata.mjs'),
   t('CheckAcceptanceResultContract.mjs'),
   t('CheckVitestAcceptanceMapping.mjs'),
+  t('CheckTsNativeTestMapping.mjs'),
+  t('CheckLargeDeleteAuditPerf.mjs'),
   t('CheckAcceptanceLargeCloseout.mjs'),
   t('CheckEngineSnapshotIdentity.mjs'),
-  t('CheckPlan0109Delivery.mjs'),
   t('CheckDocUpdateOptionalSection.mjs'),
   t('CheckDocWriteProofDiagnostics.mjs'),
   t('CheckDocUpdateSameFileProofChain.mjs'),
@@ -276,14 +208,72 @@ const CI_COMMAND_LINES = [
   t('CheckDocLogicalProofTampering.mjs'),
   t('CheckDocSessionPortability.mjs'),
   t('CheckDocSessionBindingAdoption.mjs'),
-  t('CheckDocLogicalConvenience.mjs'),
   t('CheckDocTitleBodyContract.mjs'),
+
+  // 八、host-governance-fixture 连续并发池
+  t('CheckUnifiedEventSchema.mjs'),
+  t('CheckUnifiedEventStore.mjs'),
+  t('CheckCommandTelemetry.mjs'),
+  t('CheckCliLightweightTelemetry.mjs'),
+  t('CheckDiagnosticsTokenOutput.mjs'),
+  t('CheckDiagnosticsQuery.mjs'),
+  t('CheckDiagnosticsStats.mjs'),
+  t('CheckEventLogSafety.mjs'),
+  t('CheckLegacyEventLogRemoval.mjs'),
+  t('CheckSourceCodeSizeGovernance.mjs'),
+  t('CheckMarkdownRawByteCapacity.mjs'),
+  t('CheckConfigGovernanceTruthSource.mjs'),
+  t('CheckConfigGovernanceHostMode.mjs'),
+  t('CheckManagedPackages.mjs'),
+  t('CheckConfigExplainSources.mjs'),
+  t('CheckParseShellLine.mjs'),
+  t('CheckDocumentTypeTaxonomy.mjs'),
+
+  // 九、report-fixture 连续并发池
+  t('CheckReportOutputEfficiency.mjs'),
+  t('CheckDocPreviewOutputEfficiency.mjs'),
+  t('CheckRefreshProofRetention.mjs'),
+  t('CheckDocCloseDocOpProofDiagnostic.mjs'),
+  t('CheckCliReportSemantics.mjs'),
+  t('CheckAdvisoryContextOutput.mjs'),
+  t('CheckStrictPreset.mjs'),
+  t('CheckHooksPathTakeover.mjs'),
+  t('CheckGateCommandDiagnosability.mjs'),
+  t('CheckGenesisBootstrap.mjs'),
+
+  // 十、final-package-fixture 连续并发池
+  t('CheckDocumentNamingRenameSeq.mjs'),
+  t('CheckTemplateMissingHint.mjs'),
+  t('CheckHostCustomTemplateLoading.mjs'),
+  t('CheckEncodingValidity.mjs'),
+  t('CheckDocAnchorCrossPlan.mjs'),
+  t('CheckDoneEvidenceGate.mjs'),
+
+  // 十一、收尾交付/时序预算/自检串行步
+  'npm run verify:pkg-bin',
+  t('CheckPlan0109Delivery.mjs'),
+  t('CheckDocLogicalConvenience.mjs'),
   t('CheckCiStepDependencyResume.mjs'),
+  t('CheckCiPerfRegression.mjs'),
 ];
 
 const CI_STEPS = CI_COMMAND_LINES.map((commandText, index) => createCiStep(commandText, index));
 const DIRECT_SMOKE_STEP = stepSpec(CI_STEPS.find((step) => step.id === 'verify:pkg-bin'));
 const STRICT_DELIVERY_STEP = stepSpec(CI_STEPS.find((step) => step.id === 'CheckPlan0109Delivery'));
+
+const HEAVY_ACCEPTANCE_ONLY_STEP_IDS = new Set([
+  'CheckAcceptanceConfigDoneReacceptance',
+  'CheckAcceptanceConfigDoneRejections',
+  'CheckAcceptanceCodeDonePeerIsolation',
+  'CheckAcceptanceRetirement',
+  'CheckAcceptanceEvidenceLossRecovery',
+  'CheckAcceptanceReacceptanceBatch',
+  'CheckDocSessionBindingAdoption',
+  'CheckDocCloseoutFreshnessReplaceStale',
+  'CheckDocCloseoutIncremental',
+  'CheckDocCloseoutTestedRename',
+  'CheckDocCloseoutRenameCaseReplacement',
+]);
 
 function selectMatrixSteps(steps, matrices) {
   return steps.flatMap((step) => {
@@ -292,9 +282,13 @@ function selectMatrixSteps(steps, matrices) {
       return coreStep === matrices.multiPlan ? [] : [step];
     }
     if (step.id.startsWith('CheckManagedUpdateLifecycle')) return matrices.receipt ? [step] : [];
+    if (HEAVY_ACCEPTANCE_ONLY_STEP_IDS.has(step.id)) return matrices.heavyAcceptance ? [step] : [];
     let arg;
     if (step.id === 'CheckManagedUpdateReceiptLifecycle') {
       if (matrices.receipt) return [];
+      arg = '--ci-core';
+    } else if ((step.id === 'CheckAcceptanceCodeDoneReacceptance' || step.id === 'CheckDocUpdateMetadata')
+      && !matrices.heavyAcceptance) {
       arg = '--ci-core';
     }
     if (!arg) return [step];
@@ -387,7 +381,7 @@ async function runCi(options = {}) {
   const stdout = options.stdout || process.stdout;
   const stderr = options.stderr || process.stderr;
   const tailLines = Number.isInteger(options.tailLines) ? options.tailLines : DEFAULT_TAIL_LINES;
-  const jobs = normalizeJobs(options.jobs ?? env.AIAUDIT_CI_JOBS ?? DEFAULT_CI_JOBS);
+  const jobs = normalizeJobs(options.jobs ?? env.AIAUDIT_CI_JOBS ?? resolveDefaultCiJobs());
   const candidateRoute = normalizeCandidateRoute(options.candidateExe, options.tempRoot);
   const matrixOptions = {
     base: options.matrixBase ?? env.TEMPLATE_DIFF_BASE,
@@ -429,7 +423,7 @@ async function runCi(options = {}) {
   };
   const state = createCiRunState({ cwd, steps, allSteps, env: childEnv,
     candidateExe: candidateRoute?.candidateExe, logDir, resumeFrom: options.resumeFrom,
-    scope: isSubset || !matrices.multiPlan || !matrices.receipt ? 'subset' : 'full' });
+    scope: isSubset || !matrices.multiPlan || !matrices.receipt || !matrices.heavyAcceptance ? 'subset' : 'full' });
   const failedIds = options.failedFirst === true ? state.failedStepIds() : new Set();
   const indexedSteps = steps.map((step, index) => ({ step: normalizeStep(step, index), index }));
   const executionQueue = failedIds.size > 0
@@ -444,7 +438,7 @@ async function runCi(options = {}) {
   };
 
   writeLine(stdout, `[ci] mode=${mode} steps=${steps.length} jobs=${jobs} logDir=${logDir}`);
-  if (matrices) writeLine(stdout, `[ci] matrices multi-plan=${matrices.multiPlan ? 'full' : 'core'} receipt=${matrices.receipt ? 'full' : 'core'}`);
+  if (matrices) writeLine(stdout, `[ci] matrices multi-plan=${matrices.multiPlan ? 'full' : 'core'} receipt=${matrices.receipt ? 'full' : 'core'} heavy-acceptance=${matrices.heavyAcceptance ? 'full' : 'core'}`);
 
   if (options.planOnly === true) {
     for (const item of executionQueue) state.reuse(item.step);
@@ -476,8 +470,9 @@ async function runCi(options = {}) {
         logPath: record.logPath, outcome: { exitCode: 0, signal: '', stdout: '', stderr: '' }, reused: true });
       return false;
     });
-    const freshResults = pendingBatch.length
-      ? await runExecutionWindow(pendingBatch, jobs, cwd, stepEnv, logDir, state.complete, state.start, trackingContext)
+    const scheduledPending = orderExecutionWindowLpt(pendingBatch);
+    const freshResults = scheduledPending.length
+      ? await runExecutionWindow(scheduledPending, jobs, cwd, stepEnv, logDir, state.complete, state.start, trackingContext)
       : [];
     const byIndex = new Map(freshResults.map((result) => [result.stepIndex, result]));
     const results = batch.map((item) => reusable.get(item.index) || byIndex.get(item.index));
@@ -602,9 +597,7 @@ function normalizeStep(step, index) {
 }
 
 function normalizeJobs(value) {
-  const parsed = Number.parseInt(String(value || '').trim(), 10);
-  if (Number.isInteger(parsed) && parsed >= 1) return parsed;
-  return DEFAULT_CI_JOBS;
+  return normalizeCiJobs(value);
 }
 
 function createExecutionWindow(steps, startIndex, jobs) {
@@ -889,6 +882,8 @@ async function main() {
 module.exports = {
   CI_STEPS,
   runCi,
+  selectAcceptanceMatrices,
+  selectMatrixSteps,
   parseCommandLine,
   createCiStep,
   createExecutionWindow,

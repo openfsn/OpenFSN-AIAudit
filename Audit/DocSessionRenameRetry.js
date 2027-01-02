@@ -1,14 +1,20 @@
 // @aiep doc-write-boundary-session-pipeline-refactor-plan#feature/session-lifecycle
 const fs = require('node:fs');
 
-const RETRY_DELAYS_MS = Object.freeze([25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300]);
+// 仅在 Windows 遭遇瞬时文件共享/扫描锁（EPERM/EBUSY/EACCES）时逐级退避（总计 6.0s），正常路径零等待。
+const RETRY_DELAYS_MS = Object.freeze([50, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1000, 1000]);
+const TRANSIENT_WIN_LOCK_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
+
+function isTransientWinLock(error) {
+  return process.platform === 'win32' && TRANSIENT_WIN_LOCK_CODES.has(error?.code);
+}
 
 function renameSessionTempWithRetry(tempPath, targetPath, expectedBytes, beforeRetry) {
   const initialIdentity = sessionTempIdentity(tempPath);
   if (!initialIdentity) throw sessionIdentityConflict();
   try { fs.renameSync(tempPath, targetPath); return; }
   catch (error) {
-    if (process.platform !== 'win32' || error?.code !== 'EPERM') throw error;
+    if (!isTransientWinLock(error)) throw error;
     const waitBuffer = new Int32Array(new SharedArrayBuffer(4));
     for (let attempt = 0; attempt < RETRY_DELAYS_MS.length; attempt += 1) {
       Atomics.wait(waitBuffer, 0, 0, RETRY_DELAYS_MS[attempt]);
@@ -16,7 +22,42 @@ function renameSessionTempWithRetry(tempPath, targetPath, expectedBytes, beforeR
       try { checked = beforeRetry(); } catch { checked = null; }
       if (!checked?.ok || !sameSessionTemp(tempPath, initialIdentity, expectedBytes)) throw sessionIdentityConflict();
       try { fs.renameSync(tempPath, targetPath); return; }
-      catch (retryError) { if (retryError?.code !== 'EPERM' || attempt === RETRY_DELAYS_MS.length - 1) throw retryError; }
+      catch (retryError) { if (!isTransientWinLock(retryError) || attempt === RETRY_DELAYS_MS.length - 1) throw retryError; }
+    }
+  }
+}
+
+function linkSessionTempWithRetry(tempPath, targetPath, expectedBytes) {
+  const initialIdentity = sessionTempIdentity(tempPath);
+  if (!initialIdentity) throw sessionIdentityConflict();
+  let waitBuffer;
+  const waitTurn = (attempt) => {
+    if (!waitBuffer) waitBuffer = new Int32Array(new SharedArrayBuffer(4));
+    Atomics.wait(waitBuffer, 0, 0, RETRY_DELAYS_MS[attempt]);
+  };
+  try { fs.linkSync(tempPath, targetPath); }
+  catch (error) {
+    // 并发 create 遇到 EEXIST 必须立即拒绝，绝不重试，防止覆写已存在会话。
+    if (error?.code === 'EEXIST' || !isTransientWinLock(error)) throw error;
+    for (let attempt = 0; attempt < RETRY_DELAYS_MS.length; attempt += 1) {
+      waitTurn(attempt);
+      if (!sameSessionTemp(tempPath, initialIdentity, expectedBytes)) throw sessionIdentityConflict();
+      try { fs.linkSync(tempPath, targetPath); break; }
+      catch (retryError) {
+        if (retryError?.code === 'EEXIST' || !isTransientWinLock(retryError) || attempt === RETRY_DELAYS_MS.length - 1) throw retryError;
+      }
+    }
+  }
+  try { fs.rmSync(tempPath); }
+  catch (error) {
+    const markInstalled = (err) => { if (err && typeof err === 'object' && !Object.isFrozen(err)) err.installed = true; return err; };
+    if (!isTransientWinLock(error)) throw markInstalled(error);
+    for (let attempt = 0; attempt < RETRY_DELAYS_MS.length; attempt += 1) {
+      waitTurn(attempt);
+      try { fs.rmSync(tempPath); return; }
+      catch (retryError) {
+        if (!isTransientWinLock(retryError) || attempt === RETRY_DELAYS_MS.length - 1) throw markInstalled(retryError);
+      }
     }
   }
 }
@@ -38,4 +79,4 @@ function sessionIdentityConflict() {
   return error;
 }
 
-module.exports = { renameSessionTempWithRetry };
+module.exports = { renameSessionTempWithRetry, linkSessionTempWithRetry };

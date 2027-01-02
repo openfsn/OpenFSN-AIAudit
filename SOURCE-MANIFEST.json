@@ -3,18 +3,19 @@
   "derivedManifest": true,
   "notHistoricalProof": true,
   "selfExcluded": "SOURCE-MANIFEST.json",
-  "sourceHead": "e9c4bec0c450a7780a15e4a6811aa16b462e8e27",
-  "version": "0.2.20",
-  "totalEntries": 316,
-  "rawBlobCount": 305,
-  "controlledProjectionCount": 11,
+  "sourceHead": "488b227ba498728af242dc802632e7b39a6ba9c7",
+  "publicBaseCommit": "97e5fa9efbf642ed1cf6dd78aa75ba72bc367d72",
+  "version": "0.2.21",
+  "totalEntries": 323,
+  "rawBlobCount": 309,
+  "controlledProjectionCount": 14,
   "entries": [
     {
       "target": ".gitattributes",
       "source": ".gitattributes",
       "mode": "100644",
-      "sha256": "sha256:e0f367dff6554a0ad4eb669996c3c8f4e7409aa63d993fd201026582a1201397",
-      "size": 141,
+      "sha256": "sha256:373e40da55b8b87b809a5b2b90edcb27814f4a598b8e6fc9b913059000abf9ea",
+      "size": 177,
       "projection": "controlled-projection"
     },
     {
@@ -125,8 +126,8 @@
       "target": "Audit/Acceptance/AcceptanceProofFreshness.js",
       "source": "packages/aiaudit/Audit/Acceptance/AcceptanceProofFreshness.js",
       "mode": "100644",
-      "sha256": "sha256:3a079c5519110f658669530356d7405b7af28d1646465617ce05085b4b53a77e",
-      "size": 40075,
+      "sha256": "sha256:6c228893a60e4e7d4af22809b954da043d0d0ef3f10db679e7eda5b013f9389e",
+      "size": 40167,
       "projection": "raw-blob"
     },
     {
@@ -149,8 +150,8 @@
       "target": "Audit/Acceptance/AcceptanceReacceptanceBatch.js",
       "source": "packages/aiaudit/Audit/Acceptance/AcceptanceReacceptanceBatch.js",
       "mode": "100644",
-      "sha256": "sha256:8ca934951f9cb6456a403e7929c48322642e4248e8eba9dcfc753c527eddc44b",
-      "size": 31181,
+      "sha256": "sha256:fa2fe947fb3497d463cd72aaa5d17a3e36eb5b157b47d41efcdd6c2dfede0706",
+      "size": 38011,
       "projection": "raw-blob"
     },
     {
@@ -266,6 +267,14 @@
       "projection": "raw-blob"
     },
     {
+      "target": "Audit/Acceptance/TestInvocationMapping.js",
+      "source": "packages/aiaudit/Audit/Acceptance/TestInvocationMapping.js",
+      "mode": "100644",
+      "sha256": "sha256:45cf00aa88854597054b64f037fe8ae3ef1185299e8e01518adafe99f446cb37",
+      "size": 8194,
+      "projection": "raw-blob"
+    },
+    {
       "target": "Audit/Acceptance/TrustedPostSuccessHookCommand.js",
       "source": "packages/aiaudit/Audit/Acceptance/TrustedPostSuccessHookCommand.js",
       "mode": "100644",
@@ -301,8 +310,8 @@
       "target": "Audit/AuditContext.js",
       "source": "packages/aiaudit/Audit/AuditContext.js",
       "mode": "100644",
-      "sha256": "sha256:36470d048e9a880aed3fc6b2a769e20f190072ae72ee6eb98cbc4689e4722463",
-      "size": 24159,
+      "sha256": "sha256:2fe67e8c3484262e969dfe9812838f50b76edc0585637da6778e478406273c6c",
+      "size": 26167,
       "projection": "raw-blob"
     },
     {
@@ -325,16 +334,16 @@
       "target": "Audit/CiAcceptanceMatrices.js",
       "source": "packages/aiaudit/Audit/CiAcceptanceMatrices.js",
       "mode": "100644",
-      "sha256": "sha256:d546f184bc3218f09821d3614f2469bc3d6f94a9a89015b3306a98b9a24c1ed0",
-      "size": 2227,
+      "sha256": "sha256:a9ecc86e5ba61ad903efdf07b3b32beb421758a1fdfedcd538fd6101ba592559",
+      "size": 2290,
       "projection": "raw-blob"
     },
     {
       "target": "Audit/CiCommand.js",
       "source": "packages/aiaudit/Audit/CiCommand.js",
       "mode": "100644",
-      "sha256": "sha256:de5e7df8555e020e6ad9a4248158c94a5df93a61efd865d1992e444d631d3d48",
-      "size": 37211,
+      "sha256": "sha256:6eec1104a835c91e7750640dd9ef565a188efa98eed8d66f1289ba5ed626e128",
+      "size": 34845,
       "projection": "raw-blob"
     },
     {
@@ -362,11 +371,19 @@
       "projection": "raw-blob"
     },
     {
+      "target": "Audit/CiScheduleHelpers.js",
+      "source": "packages/aiaudit/Audit/CiScheduleHelpers.js",
+      "mode": "100644",
+      "sha256": "sha256:d023dda03bd61f4b1f0f71719e79fb9dd24266e7e936e80c9525b5789d54c066",
+      "size": 14675,
+      "projection": "raw-blob"
+    },
+    {
       "target": "Audit/CiStepDependencyCompatibility.js",
       "source": "packages/aiaudit/Audit/CiStepDependencyCompatibility.js",
       "mode": "100644",
-      "sha256": "sha256:e480abd06578671dddcfe348dcf0c9382f1e9da4a770bee2b28fae9ada174f47",
-      "size": 37797,
+      "sha256": "sha256:5a16cbc4b966512111015454f4af0f3b434d44d24487aec051dd4301cc26d737",
+      "size": 38465,
       "projection": "raw-blob"
     },
     {
@@ -434,6 +451,14 @@
       "projection": "raw-blob"
     },
     {
+      "target": "Audit/DiffNumstatCache.js",
+      "source": "packages/aiaudit/Audit/DiffNumstatCache.js",
+      "mode": "100644",
+      "sha256": "sha256:f56061a72cf2b615b78ea55a54255d94f2a7cc40802484a1b30243a8c07fc286",
+      "size": 7419,
+      "projection": "raw-blob"
+    },
+    {
       "target": "Audit/DocAcceptanceCliText.js",
       "source": "packages/aiaudit/Audit/DocAcceptanceCliText.js",
       "mode": "100644",
@@ -485,8 +510,8 @@
       "target": "Audit/DocCloseoutExecution.js",
       "source": "packages/aiaudit/Audit/DocCloseoutExecution.js",
       "mode": "100644",
-      "sha256": "sha256:9207610dd7b96e84d44cb29a144820c81e788af5aecb84e29de0aa97207991f9",
-      "size": 25613,
+      "sha256": "sha256:55b72c702cfbd6e91de2294cdf6b4789eb3e8d5b795d337a1035ea9ee903d3d0",
+      "size": 28155,
       "projection": "raw-blob"
     },
     {
@@ -805,8 +830,8 @@
       "target": "Audit/DocSessionRenameRetry.js",
       "source": "packages/aiaudit/Audit/DocSessionRenameRetry.js",
       "mode": "100644",
-      "sha256": "sha256:6e12ff11070dfa1f0192d162b190a0e7260432f0eff8c7de8af9bc6b7c72d509",
-      "size": 1835,
+      "sha256": "sha256:f38166edeb58f584222322734687d6d5e8fa0f49e1336191547d7be3574b1ffa",
+      "size": 3799,
       "projection": "raw-blob"
     },
     {
@@ -821,8 +846,8 @@
       "target": "Audit/DocSessionStore.js",
       "source": "packages/aiaudit/Audit/DocSessionStore.js",
       "mode": "100644",
-      "sha256": "sha256:e47a1c6576990ded98dd50ceea2129e374090cc8fbdf3d07619b6f931c574486",
-      "size": 40950,
+      "sha256": "sha256:2e0cb26deb54052234844b90849278f6fb2dc17359a2f1d78a078283970f975e",
+      "size": 40821,
       "projection": "raw-blob"
     },
     {
@@ -1069,8 +1094,16 @@
       "target": "Audit/EngineSnapshot.js",
       "source": "packages/aiaudit/Audit/EngineSnapshot.js",
       "mode": "100644",
-      "sha256": "sha256:539949787f6d73f97e633d72ac29669726cbb8110f78b74451948d31a7d633d1",
-      "size": 6293,
+      "sha256": "sha256:bf72eb8af8c854f8ad9155fd01c039bdd3efedc2e1ffbd5db59d4afebe11cb0c",
+      "size": 6786,
+      "projection": "raw-blob"
+    },
+    {
+      "target": "Audit/EngineSnapshotCache.js",
+      "source": "packages/aiaudit/Audit/EngineSnapshotCache.js",
+      "mode": "100644",
+      "sha256": "sha256:02ce94998d2689372e28b21ac2c3856d3870977efb84eec8b2201addb0bff36c",
+      "size": 5987,
       "projection": "raw-blob"
     },
     {
@@ -1349,16 +1382,16 @@
       "target": "Audit/Rules/ConfigurableRules.js",
       "source": "packages/aiaudit/Audit/Rules/ConfigurableRules.js",
       "mode": "100644",
-      "sha256": "sha256:69924e4e44b95d4c078f58669aa5cc37be5ed867cdb606f462725f76e8a17ed6",
-      "size": 38595,
+      "sha256": "sha256:a8088bb8ebbe821c10baca83bb93fbb0a17d6756a289ae958111428521a7a1cc",
+      "size": 39259,
       "projection": "raw-blob"
     },
     {
       "target": "Audit/Rules/DocAnchorRules.js",
       "source": "packages/aiaudit/Audit/Rules/DocAnchorRules.js",
       "mode": "100644",
-      "sha256": "sha256:45defa497b142d099d52eafe17d31a6d9fb9982387dce710c2a18196e5fdc1fd",
-      "size": 25345,
+      "sha256": "sha256:ac1726a3ea835ab22800977649f8c840bde6ccc12bdf9a10214ba38bc0096b40",
+      "size": 29246,
       "projection": "raw-blob"
     },
     {
@@ -1381,8 +1414,8 @@
       "target": "Audit/Rules/DocumentRules.js",
       "source": "packages/aiaudit/Audit/Rules/DocumentRules.js",
       "mode": "100644",
-      "sha256": "sha256:2d86b8b3e8d331805d343675d77a39cf777924a90cd2dd2871d3fb9a462a9b95",
-      "size": 35265,
+      "sha256": "sha256:58482b50061fc382a0874b1dfc3cf2e5ec4a74f96f670e474b390f9ac5239e04",
+      "size": 36544,
       "projection": "raw-blob"
     },
     {
@@ -1445,8 +1478,8 @@
       "target": "Audit/Rules/PlanAcceptanceRules.js",
       "source": "packages/aiaudit/Audit/Rules/PlanAcceptanceRules.js",
       "mode": "100644",
-      "sha256": "sha256:cc833acfd66d710abe4a2c39394d965541d54fe9fce5678a0d066a1b7332a436",
-      "size": 13218,
+      "sha256": "sha256:4db2f803886c96e6f63a845e8537ba7f289ea524c31628bd5ec01441d73c44fd",
+      "size": 11579,
       "projection": "raw-blob"
     },
     {
@@ -1549,8 +1582,8 @@
       "target": "Audit/Template/TemplateAllowlist.json",
       "source": "packages/aiaudit/Audit/Template/TemplateAllowlist.json",
       "mode": "100644",
-      "sha256": "sha256:b7526c6599a5be38ad6c7ff8111e8af6ae4e31f414869bb6890b6a7a863a03cf",
-      "size": 26680,
+      "sha256": "sha256:aa677490e6ba241da09950770bdfe1fb3aa89efbd2e89f51ce888b6446a72946",
+      "size": 27132,
       "projection": "raw-blob"
     },
     {
@@ -1693,8 +1726,8 @@
       "target": "Audit/VerifyCommand.js",
       "source": "packages/aiaudit/Audit/VerifyCommand.js",
       "mode": "100644",
-      "sha256": "sha256:d010638e2f597b1373c30522192356f189405f9a6a2b7459465b7bddf94f1395",
-      "size": 9546,
+      "sha256": "sha256:7af9df4ee5b258d80f80f4189a5cb1bb2bbeb5e1b6bef7d2b5e36d582b3c2e16",
+      "size": 14575,
       "projection": "raw-blob"
     },
     {
@@ -1813,8 +1846,8 @@
       "target": "CHANGELOG.md",
       "source": "CHANGELOG.md",
       "mode": "100644",
-      "sha256": "sha256:b6fbb419f2f499dfff05d23d404d2354d6a82d52cea69864a08de4e15107fbb8",
-      "size": 3690,
+      "sha256": "sha256:26b8c9d1a1b559067bcaee8bfbff104bb9c08896750dee020734c126c9fda4e1",
+      "size": 6646,
       "projection": "controlled-projection"
     },
     {
@@ -1845,8 +1878,24 @@
       "target": "docs/index.html",
       "source": "docs/index.html",
       "mode": "100644",
-      "sha256": "sha256:a3c33d7cfb15ecb98caa3bba9f1793a262886a1dd64c7263defb3d62008f0c8b",
-      "size": 35954,
+      "sha256": "sha256:2ce2ff385ec31a83ee1b90111434b9f08b8688737ee789b8b771c3aa1f12d91a",
+      "size": 38763,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "docs/llms.txt",
+      "source": "controlled-texts/docs/llms.txt",
+      "mode": "100644",
+      "sha256": "sha256:e2abb2fc019eacf471d209e89921f675ca8d2c8870d3d7ee6fd249909c2625ae",
+      "size": 4263,
+      "projection": "controlled-projection"
+    },
+    {
+      "target": "docs/robots.txt",
+      "source": "controlled-texts/docs/robots.txt",
+      "mode": "100644",
+      "sha256": "sha256:ae9b1c9bea01090159b96aec3a7633d2f7e23c9ae68cc5bc0c8a3e1d355eb8ea",
+      "size": 87,
       "projection": "controlled-projection"
     },
     {
@@ -1856,6 +1905,14 @@
       "sha256": "sha256:9745a97d9a62381130ce1b7b8ed972ed7a08c9a2b9cb282ad3f2f1296150c2e8",
       "size": 25255,
       "projection": "raw-blob"
+    },
+    {
+      "target": "docs/sitemap.xml",
+      "source": "controlled-texts/docs/sitemap.xml",
+      "mode": "100644",
+      "sha256": "sha256:9742051cc6b08e13ef3ba46c46d96d82522103a7de301360150a31e4104497eb",
+      "size": 455,
+      "projection": "controlled-projection"
     },
     {
       "target": "GitHooks/CheckPrCoreDeclaration.js",
@@ -1933,8 +1990,8 @@
       "target": "GUIDE.md",
       "source": "packages/aiaudit/README.md",
       "mode": "100644",
-      "sha256": "sha256:e536341add42a48ac58e028a2915673d49688665f3b4b42c1d513641f125374a",
-      "size": 18639,
+      "sha256": "sha256:b778e3e5bb65ec51a1104ba5d4710fe9141eecca69b48d0a16c234187bbef795",
+      "size": 19768,
       "projection": "controlled-projection"
     },
     {
@@ -1949,7 +2006,7 @@
       "target": "package-lock.json",
       "source": "package-lock.json",
       "mode": "100644",
-      "sha256": "sha256:3e9d7c9f82a33abd2e48a9078f3f375bf0fe932706b8ed535b90c32d215a7e07",
+      "sha256": "sha256:b1e4340ee793245e28de15615830637757aa8ecfa506380ce39c212c351a8fe9",
       "size": 73299,
       "projection": "controlled-projection"
     },
@@ -1957,24 +2014,24 @@
       "target": "package.json",
       "source": "packages/aiaudit/package.json",
       "mode": "100644",
-      "sha256": "sha256:da04f46655cb6181c72af303e0eeb6320b05c2c7ffe6523ec93aebfccbdffe03",
-      "size": 1863,
+      "sha256": "sha256:84a309d806bfca348d8f759140210b0c1c1d3d2f2757cfa8fbe6ee782d3d962b",
+      "size": 2206,
       "projection": "controlled-projection"
     },
     {
       "target": "README.en.md",
       "source": "README.en.md",
       "mode": "100644",
-      "sha256": "sha256:8a3e4333e371a5b0910fd69656c6e011b15adf192a77b88915cdac394c62eceb",
-      "size": 6502,
+      "sha256": "sha256:62fa5bb5a7375224d51c6c6ac6bd6a7d5f7bb3aabbde446789c03a28b1029d8f",
+      "size": 8780,
       "projection": "controlled-projection"
     },
     {
       "target": "README.md",
       "source": "README.md",
       "mode": "100644",
-      "sha256": "sha256:b597aa79f30824e9dc90a320e96e02c647982bcdc3a04a52f1bba8bca6c67a5e",
-      "size": 6729,
+      "sha256": "sha256:534153ba302f600c6a5a0eab569623b8a9ac9abfbeeb38b103fa3473343b89ed",
+      "size": 9044,
       "projection": "controlled-projection"
     },
     {
